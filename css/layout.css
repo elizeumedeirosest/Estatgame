@@ -1,4 +1,4 @@
-/* Layout e Estrutura Principal */
+/* Layout Principal - EstatGame */
 
 .app-container {
   display: flex;
@@ -6,263 +6,507 @@
   min-height: 100vh;
 }
 
-/* Barra Superior */
+/* Header */
 .app-header {
-  height: 64px;
+  height: 72px;
   border-bottom: 1px solid var(--border-subtle);
-  background: rgba(11, 13, 19, 0.85);
-  backdrop-filter: blur(12px);
+  background: var(--bg-overlay);
+  backdrop-filter: blur(16px);
   position: sticky;
   top: 0;
   z-index: 50;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 28px;
+  padding: 0 40px;
 }
 
-.brand {
+.brand-link {
   display: flex;
   align-items: center;
   gap: 12px;
   text-decoration: none;
-  color: var(--text-primary);
+  color: var(--text-white);
+  transition: opacity var(--duration-fast);
 }
 
-.brand-icon {
-  width: 32px;
-  height: 32px;
+.brand-link:hover {
+  opacity: 0.85;
+}
+
+.brand-symbol {
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-sm);
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-default);
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  border: 1px solid var(--border-card);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--accent-gold-light);
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.15);
 }
 
-.brand-title {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--text-white);
 }
 
-.brand-badge {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-}
-
-/* Navegação por Categorias */
-.category-nav {
+/* Botão de Navegação Voltar no Header */
+.nav-context {
   display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  align-items: center;
 }
 
-.category-nav::-webkit-scrollbar {
-  display: none;
-}
-
-.category-tab {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--text-secondary);
-  padding: 6px 14px;
-  border-radius: var(--radius-md);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  display: flex;
+.nav-back-btn {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-body);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  transition: all var(--duration-fast);
 }
 
-.category-tab:hover {
-  color: var(--text-primary);
-  background: var(--bg-subtle);
+.nav-back-btn:hover {
+  color: var(--text-white);
+  border-color: var(--border-card-hover);
+  background: var(--bg-card);
+  transform: translateX(-2px);
 }
 
-.category-tab.active {
-  background: var(--bg-surface-elevated);
-  color: var(--text-primary);
-  border-color: var(--border-default);
-}
-
-.category-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--text-tertiary);
-  transition: background-color var(--transition-fast);
-}
-
-.category-tab[data-category="ilusoes"] .category-dot { background: var(--cat-ilusoes); }
-.category-tab[data-category="sorte"] .category-dot { background: var(--cat-sorte); }
-.category-tab[data-category="julgamento"] .category-dot { background: var(--cat-julgamento); }
-.category-tab[data-category="estrategia"] .category-dot { background: var(--cat-estrategia); }
-.category-tab[data-category="caos"] .category-dot { background: var(--cat-caos); }
-
-/* Área Principal de Conteúdo */
+/* Área Principal */
 .app-main {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  max-width: 1320px;
+  max-width: 1200px;
   width: 100%;
   margin: 0 auto;
-  padding: 28px;
-  gap: 28px;
+  padding: 40px 24px 60px;
 }
 
-/* Lista de Jogos da Categoria */
-.games-shelf {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 16px;
-}
+/* ==========================================================================
+   1. HOME VIEW (Hub Central com Nome Monumental)
+   ========================================================================== */
 
-.game-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  cursor: pointer;
+.home-view {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
-  text-align: left;
+  gap: 56px;
+  animation: fadeIn 300ms var(--ease-spring);
 }
 
-.game-card:hover {
-  background: var(--bg-surface-elevated);
-  border-color: var(--border-default);
-  transform: translateY(-2px);
-}
-
-.game-card.active {
-  border-color: var(--border-focus);
-  background: var(--bg-surface-elevated);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-}
-
-.game-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.game-card-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-primary);
-  line-height: 1.3;
-}
-
-.game-card-badge {
-  font-size: 11px;
-  padding: 2px 7px;
-  border-radius: var(--radius-full);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-}
-
-.game-card-desc {
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.45;
-  flex: 1;
-}
-
-/* Palco de Jogo Ativo */
-.stage-container {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+.hero-container {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-}
-
-.stage-header {
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--border-subtle);
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
+  text-align: center;
+  padding: 40px 0 20px;
   gap: 16px;
 }
 
-.stage-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.hero-badge {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.35);
+  color: var(--accent-cyan);
 }
 
-.stage-title {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+.hero-title {
+  font-size: clamp(52px, 9vw, 96px);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  background: linear-gradient(180deg, #ffffff 40%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 4px 0;
+  filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.6));
 }
 
-.stage-subtitle {
-  font-size: 13px;
-  color: var(--text-secondary);
+.hero-subtitle {
+  font-size: clamp(16px, 2.5vw, 19px);
+  color: var(--text-body);
+  max-width: 680px;
+  line-height: 1.5;
 }
 
-.stage-content {
-  padding: 28px;
-  min-height: 480px;
+/* Seção de Escolha de Categoria */
+.categories-section {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
-/* Rodapé */
+.section-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.section-tag {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent-gold);
+}
+
+.section-title {
+  font-size: clamp(22px, 3.5vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-white);
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.category-block {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transition: all var(--duration-normal) var(--ease-spring);
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+}
+
+.category-block::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--cat-accent, var(--accent-blue));
+  opacity: 0.7;
+  transition: opacity var(--duration-fast);
+}
+
+.category-block:hover {
+  background: var(--bg-card);
+  border-color: var(--border-card-hover);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.category-block:hover::before {
+  opacity: 1;
+  box-shadow: 0 0 12px var(--cat-accent);
+}
+
+.category-icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cat-accent);
+  transition: transform var(--duration-fast);
+}
+
+.category-block:hover .category-icon-box {
+  transform: scale(1.08);
+}
+
+.category-block-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.category-block-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-white);
+}
+
+.category-block-desc {
+  font-size: 13px;
+  color: var(--text-body);
+  line-height: 1.45;
+}
+
+.category-block-footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.category-block-count {
+  font-family: var(--font-mono);
+  color: var(--cat-accent);
+}
+
+/* ==========================================================================
+   2. CATEGORY VIEW (Lista de Jogos da Categoria Selecionada)
+   ========================================================================== */
+
+.category-view {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  animation: fadeIn 300ms var(--ease-spring);
+}
+
+.category-banner {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 32px 36px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.category-banner-tag {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent-gold);
+}
+
+.category-banner-title {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-white);
+  margin: 4px 0 6px;
+}
+
+.category-banner-desc {
+  font-size: 15px;
+  color: var(--text-body);
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 20px;
+}
+
+.game-item-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: all var(--duration-normal) var(--ease-spring);
+}
+
+.game-item-card:hover {
+  background: var(--bg-card);
+  border-color: var(--border-card-hover);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.game-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.game-item-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-white);
+  line-height: 1.25;
+}
+
+.game-item-badge {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-card);
+  color: var(--accent-gold);
+  white-space: nowrap;
+}
+
+.game-item-desc {
+  font-size: 13px;
+  color: var(--text-body);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.game-item-cta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   3. GAME VIEW (Palco Focado no Gameplay + Teorema na Subseção)
+   ========================================================================== */
+
+.game-view {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  animation: fadeIn 300ms var(--ease-spring);
+}
+
+.game-top-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.game-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.game-active-title {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-white);
+}
+
+.game-active-subtitle {
+  font-size: 15px;
+  color: var(--text-body);
+}
+
+.game-playfield {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  padding: 36px 32px;
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subseção de Teorema & Solução Matemática */
+.theorem-section {
+  background: linear-gradient(180deg, var(--bg-surface) 0%, rgba(14, 17, 24, 0.5) 100%);
+  border: 1px solid var(--border-card);
+  border-left: 4px solid var(--accent-blue);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.theorem-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.theorem-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: rgba(37, 99, 235, 0.15);
+  border: 1px solid rgba(37, 99, 235, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-cyan);
+  flex-shrink: 0;
+}
+
+.theorem-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-white);
+}
+
+.theorem-subtitle {
+  font-size: 13px;
+  color: var(--text-body);
+}
+
+.theorem-content {
+  font-size: 14px;
+  color: var(--text-body);
+  line-height: 1.6;
+}
+
+/* Footer */
 .app-footer {
   border-top: 1px solid var(--border-subtle);
-  padding: 20px 28px;
-  font-size: 12px;
-  color: var(--text-tertiary);
+  padding: 24px 40px;
+  font-size: 13px;
+  color: var(--text-muted);
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.app-footer a {
-  color: var(--text-secondary);
-  text-decoration: none;
-  transition: color var(--transition-fast);
-}
-
-.app-footer a:hover {
-  color: var(--text-primary);
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (max-width: 768px) {
   .app-header {
-    flex-direction: column;
-    height: auto;
-    padding: 12px 16px;
-    gap: 12px;
+    padding: 0 20px;
   }
   .app-main {
-    padding: 16px;
-    gap: 16px;
+    padding: 24px 16px 40px;
   }
-  .stage-content {
-    padding: 16px;
+  .game-playfield {
+    padding: 20px 16px;
+  }
+  .theorem-section {
+    padding: 20px;
   }
 }

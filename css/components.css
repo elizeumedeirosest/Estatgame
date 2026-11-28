@@ -1,4 +1,4 @@
-/* Componentes Reutilizáveis de UI */
+/* Componentes de UI - EstatGame */
 
 /* Botões */
 .btn {
@@ -6,59 +6,85 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 8px 16px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 20px;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all var(--transition-fast);
-  background: var(--bg-surface-elevated);
-  color: var(--text-primary);
+  transition: all var(--duration-fast) var(--ease-spring);
+  background: var(--bg-card);
+  color: var(--text-white);
   text-decoration: none;
   user-select: none;
 }
 
 .btn:hover {
-  background: var(--bg-surface-hover);
-  border-color: var(--border-default);
+  background: var(--bg-card-hover);
+  border-color: var(--border-card-hover);
+  transform: translateY(-1px);
 }
 
 .btn:active {
   transform: scale(0.98);
 }
 
-.btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  transform: none;
-}
-
 .btn-primary {
-  background: #ffffff;
-  color: #0b0d13;
-  font-weight: 600;
+  background: var(--text-white);
+  color: var(--text-dark);
+  border-color: transparent;
+  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.15);
 }
 
 .btn-primary:hover {
-  background: #e5e7eb;
-  border-color: transparent;
+  background: #f1f5f9;
+  box-shadow: 0 4px 18px rgba(255, 255, 255, 0.25);
 }
 
 .btn-accent {
-  background: var(--text-primary);
-  color: var(--text-inverse);
+  background: var(--accent-blue);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 20px var(--accent-blue-glow);
+}
+
+.btn-accent:hover {
+  background: #1d4ed8;
+  box-shadow: 0 0 28px var(--accent-blue-glow);
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #07080c;
+  font-weight: 700;
+  box-shadow: 0 0 20px var(--accent-gold-glow);
+}
+
+.btn-gold:hover {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
 }
 
 .btn-outline {
   background: transparent;
-  border-color: var(--border-default);
+  border-color: var(--border-card);
 }
 
 .btn-outline:hover {
-  background: var(--bg-subtle);
-  border-color: var(--border-focus);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border-card-hover);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-body);
+  padding: 6px 12px;
+}
+
+.btn-ghost:hover {
+  color: var(--text-white);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .btn-danger {
@@ -71,137 +97,52 @@
   background: rgba(239, 68, 68, 0.25);
 }
 
-/* Painéis de Métricas e Estatísticas */
+/* Painéis de Métricas do Jogo */
 .metrics-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .metric-card {
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.metric-label {
-  font-size: 12px;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.metric-value {
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.metric-subtext {
-  font-size: 11px;
-  color: var(--text-tertiary);
-}
-
-/* Barra de Probabilidade e Comparação */
-.prob-bar-container {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.prob-bar-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.prob-bar-track {
-  height: 8px;
-  background: var(--bg-surface-elevated);
-  border-radius: var(--radius-full);
-  overflow: hidden;
-  display: flex;
-}
-
-.prob-bar-fill {
-  height: 100%;
-  border-radius: var(--radius-full);
-  transition: width 300ms ease;
-}
-
-/* Caixas de Explicação e Insight */
-.insight-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 12px;
-}
-
-@media (max-width: 768px) {
-  .insight-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.insight-card {
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
   border-radius: var(--radius-md);
   padding: 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
 }
 
-.insight-card.intuition {
-  border-left: 3px solid #ef4444;
-}
-
-.insight-card.reality {
-  border-left: 3px solid #10b981;
-}
-
-.insight-header {
-  font-size: 13px;
+.metric-label {
+  font-size: 12px;
+  color: var(--text-muted);
   font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-.insight-card.intuition .insight-header { color: #fca5a5; }
-.insight-card.reality .insight-header { color: #86efac; }
-
-.insight-body {
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.5;
+.metric-value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-white);
+  line-height: 1.1;
 }
 
-/* Controles de Simulação Monte Carlo */
-.simulation-bar {
+.metric-subtext {
+  font-size: 11px;
+  color: var(--text-body);
+}
+
+/* Painel de Ações Rápidas no Jogo */
+.game-controls {
   display: flex;
+  justify-content: center;
   align-items: center;
-  justify-content: space-between;
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 12px 18px;
+  gap: 16px;
   flex-wrap: wrap;
-  gap: 12px;
-}
-
-.sim-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.sim-info {
-  font-size: 13px;
-  color: var(--text-secondary);
+  padding: 8px 0;
 }

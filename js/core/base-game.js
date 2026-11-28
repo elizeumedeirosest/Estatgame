@@ -1,4 +1,4 @@
-/* Classe Base para Jogos e Paradoxos */
+/* Classe Base para Jogos e Paradoxos - EstatGame */
 
 export class BaseGame {
   constructor(metadata) {
@@ -10,7 +10,7 @@ export class BaseGame {
   }
 
   /**
-   * Ponto de entrada chamado ao carregar o jogo na interface
+   * Chamado pelo AppController para carregar o jogo
    */
   mount(container) {
     this.container = container;
@@ -18,38 +18,25 @@ export class BaseGame {
   }
 
   /**
-   * Ponto de limpeza chamado ao trocar para outro jogo
+   * Limpeza de listeners ou loops de animação
    */
   destroy() {
     this.container = null;
   }
 
   /**
-   * Renderiza a estrutura básica com métricas, área do jogo e explicação
+   * Renderiza a área exclusiva de jogo
    */
   render() {
     throw new Error('Método render() deve ser implementado pelo jogo.');
   }
 
   /**
-   * Helper para renderizar a caixa de intuição vs realidade
+   * Retorna a explicação matemática/teorema para a subseção inferior
    */
-  renderInsights(intuitionText, realityText) {
+  getTheoremContent() {
     return `
-      <div class="insight-grid">
-        <div class="insight-card intuition">
-          <div class="insight-header">
-            <span>Intuição Comum</span>
-          </div>
-          <div class="insight-body">${intuitionText}</div>
-        </div>
-        <div class="insight-card reality">
-          <div class="insight-header">
-            <span>Realidade Matemática</span>
-          </div>
-          <div class="insight-body">${realityText}</div>
-        </div>
-      </div>
+      <p style="color: var(--text-body);">Este experimento demonstra a divergência entre a intuição probabilística imediata e a estrutura formal do espaço amostral.</p>
     `;
   }
 }

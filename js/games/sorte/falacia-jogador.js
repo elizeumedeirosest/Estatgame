@@ -1,6 +1,6 @@
-/* Jogo: Falácia do Jogador */
+/* Jogo: Falácia do Jogador - Foco na Ilusão da Moeda */
 import { BaseGame } from '../../core/base-game.js';
-import { formatPercent, formatNumber, runMonteCarlo } from '../../core/math-utils.js';
+import { formatPercent } from '../../core/math-utils.js';
 
 export class GamblersFallacyGame extends BaseGame {
   constructor() {
@@ -18,6 +18,7 @@ export class GamblersFallacyGame extends BaseGame {
       nextWasCara: 0,
       nextWasCoroa: 0
     };
+    this.currentStreak = 0;
   }
 
   mount(container) {
@@ -26,41 +27,48 @@ export class GamblersFallacyGame extends BaseGame {
   }
 
   flipOnce() {
-    // 0 = Cara, 1 = Coroa
-    const result = Math.random() < 0.5 ? 0 : 1;
-    this.history.push(result);
-    if (this.history.length > 50) this.history.shift();
+    const isCara = Math.random() < 0.5;
+    const result = isCara ? 'K' : 'C';
 
-    // Checar se a sequência anterior formava a streak
-    if (this.history.length > this.streakLength) {
-      const prevSlice = this.history.slice(-this.streakLength - 1, -1);
-      const isAllCara = prevSlice.every(v => v === 0);
-      if (isAllCara) {
-        this.stats.streaksFound++;
-        if (result === 0) this.stats.nextWasCara++;
-        else this.stats.nextWasCoroa++;
-      }
+    if (this.currentStreak >= this.streakLength) {
+      this.stats.streaksFound++;
+      if (isCara) this.stats.nextWasCara++;
+      else this.stats.nextWasCoroa++;
     }
+
+    if (isCara) {
+      this.currentStreak++;
+    } else {
+      this.currentStreak = 0;
+    }
+
+    this.history.unshift(result);
+    if (this.history.length > 25) this.history.pop();
 
     this.updateUI();
   }
 
-  async runBatchSimulation(flips = 10000) {
-    let consecutiveCaras = 0;
-    await runMonteCarlo(() => {
-      const flip = Math.random() < 0.5 ? 0 : 1;
-      if (consecutiveCaras >= this.streakLength) {
+  flipBurst(count = 10) {
+    for (let i = 0; i < count; i++) {
+      const isCara = Math.random() < 0.5;
+      const result = isCara ? 'K' : 'C';
+
+      if (this.currentStreak >= this.streakLength) {
         this.stats.streaksFound++;
-        if (flip === 0) this.stats.nextWasCara++;
+        if (isCara) this.stats.nextWasCara++;
         else this.stats.nextWasCoroa++;
       }
 
-      if (flip === 0) {
-        consecutiveCaras++;
+      if (isCara) {
+        this.currentStreak++;
       } else {
-        consecutiveCaras = 0;
+        this.currentStreak = 0;
       }
-    }, flips, () => this.updateUI());
+
+      this.history.unshift(result);
+      if (this.history.length > 25) this.history.pop();
+    }
+    this.updateUI();
   }
 
   render() {
@@ -72,68 +80,68 @@ export class GamblersFallacyGame extends BaseGame {
     const root = document.getElementById('gamblerRoot');
     if (!root) return;
 
-    const { stats, history, streakLength } = this;
+    const { stats, history, currentStreak, streakLength } = this;
+    const lastResult = history[0] || 'K';
     const coroaRate = stats.streaksFound ? (stats.nextWasCoroa / stats.streaksFound) : 0;
     const caraRate = stats.streaksFound ? (stats.nextWasCara / stats.streaksFound) : 0;
 
     root.innerHTML = `
       <div class="metrics-row">
         <div class="metric-card">
-          <span class="metric-label">Sequências de ${streakLength}x Caras</span>
-          <span class="metric-value tabular-nums">${formatNumber(stats.streaksFound)}</span>
-          <span class="metric-subtext">Eventos condicionais observados</span>
+          <span class="metric-label">Sequência Atual de Caras</span>
+          <span class="metric-value tabular-nums" style="color: ${currentStreak >= streakLength ? '#f59e0b' : 'var(--text-white)'};">
+            ${currentStreak}x seguidas
+          </span>
+          <span class="metric-subtext">${currentStreak >= streakLength ? '🔥 Alerta de Sequência Ativa!' : 'Lançando moedas...'}</span>
         </div>
         <div class="metric-card">
           <span class="metric-label">Próximo = Coroa (Compensou?)</span>
-          <span class="metric-value tabular-nums" style="color: var(--cat-sorte)">${formatPercent(coroaRate)}</span>
-          <span class="metric-subtext">${formatNumber(stats.nextWasCoroa)} vezes</span>
+          <span class="metric-value tabular-nums" style="color: var(--accent-gold);">${stats.streaksFound ? formatPercent(coroaRate) : '50.0%'}</span>
+          <span class="metric-subtext">${stats.nextWasCoroa} vezes após ${streakLength}x caras</span>
         </div>
         <div class="metric-card">
           <span class="metric-label">Próximo = Cara (Repetiu)</span>
-          <span class="metric-value tabular-nums">${formatPercent(caraRate)}</span>
-          <span class="metric-subtext">${formatNumber(stats.nextWasCara)} vezes</span>
+          <span class="metric-value tabular-nums">${stats.streaksFound ? formatPercent(caraRate) : '50.0%'}</span>
+          <span class="metric-subtext">${stats.nextWasCara} vezes após ${streakLength}x caras</span>
         </div>
       </div>
 
-      <!-- Trilha dos Últimos Lançamentos -->
-      <div style="background: var(--bg-surface-elevated); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 10px;">
-        <span style="font-size: 13px; font-weight: 600;">Histórico Recente de Lançamentos:</span>
-        <div class="coin-track">
-          ${history.length === 0 ? '<span style="color: var(--text-tertiary); font-size: 13px;">Nenhum lançamento ainda.</span>' : ''}
+      <!-- Moeda Visual Monumental -->
+      <div class="coin-stage">
+        <div class="coin-hero-visual" style="border-color: ${lastResult === 'K' ? 'var(--accent-cyan)' : 'var(--accent-gold)'}; color: ${lastResult === 'K' ? 'var(--accent-cyan)' : 'var(--accent-gold)'};">
+          ${lastResult}
+        </div>
+        <span style="font-size: 14px; font-weight: 700; color: var(--text-white);">
+          Último resultado: ${lastResult === 'K' ? 'CARA (K)' : 'COROA (C)'}
+        </span>
+
+        <!-- Trilha dos Lançamentos Recentes -->
+        <div class="coin-history-bar">
           ${history.map(c => `
-            <div class="coin-item ${c === 0 ? 'coin-cara' : 'coin-coroa'}">
-              ${c === 0 ? 'K' : 'C'}
-            </div>
+            <div class="coin-chip ${c === 'K' ? 'cara' : 'coroa'}">${c}</div>
           `).join('')}
         </div>
-        <div style="display: flex; gap: 16px; font-size: 11px; color: var(--text-secondary);">
-          <span><strong style="color: #38bdf8;">K</strong> = Cara</span>
-          <span><strong style="color: #f59e0b;">C</strong> = Coroa</span>
-        </div>
       </div>
 
-      <div class="simulation-bar">
-        <button class="btn btn-primary" id="btnFlipSingle">Lançar Moeda</button>
-        <div class="sim-actions">
-          <button class="btn btn-outline" id="btnSim10k">+10.000 Lançamentos</button>
-          <button class="btn btn-outline" id="btnSim50k">+50.000 Lançamentos</button>
-          <button class="btn btn-danger" id="btnResetGambler">Zerar</button>
-        </div>
+      <div class="game-controls">
+        <button class="btn btn-primary" id="btnFlipCoin">Lançar 1 Moeda</button>
+        <button class="btn btn-outline" id="btnFlip10">Lançar +10 Moedas Rápidas</button>
       </div>
-
-      ${this.renderInsights(
-        'A crença intuitiva: "A moeda já deu cara 5 vezes seguidas, o universo precisa equilibrar a média logo, então a próxima chance de coroa é muito maior!".',
-        'A moeda não tem memória, cérebro nem consciência histórica. Cada lançamento é um evento estatisticamente independente com exatamente 50% de probabilidade, não importa se deram 5, 10 ou 100 caras antes.'
-      )}
     `;
 
-    root.querySelector('#btnFlipSingle')?.addEventListener('click', () => this.flipOnce());
-    root.querySelector('#btnSim10k')?.addEventListener('click', () => this.runBatchSimulation(10000));
-    root.querySelector('#btnSim50k')?.addEventListener('click', () => this.runBatchSimulation(50000));
-    root.querySelector('#btnResetGambler')?.addEventListener('click', () => {
-      this.history = [];
-      this.stats = { streaksFound: 0, nextWasCara: 0, nextWasCoroa: 0 };
-      this.updateUI();
-    });
+    root.querySelector('#btnFlipCoin')?.addEventListener('click', () => this.flipOnce());
+    root.querySelector('#btnFlip10')?.addEventListener('click', () => this.flipBurst(10));
+  }
+
+  getTheoremContent() {
+    return `
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <p><strong>Axioma da Independência Estocástica:</strong></p>
+        <p>A Falácia do Jogador (ou Falácia de Monte Carlo) decorre da ilusão de que processos aleatórios possuem memória ou uma força de "justiça universal" que busca corrigir desvios no curto prazo.</p>
+        <p>Matematicamente, se dois eventos A e B são independentes:</p>
+        <p style="font-family: var(--font-mono); color: var(--accent-gold);">P(Coroa | 5 Caras Anteriores) = P(Coroa) = 0,50 (50%)</p>
+        <p>A moeda é um objeto físico inanimado sem memória. A Lei dos Grandes Números opera por <em>diluição</em> no infinito de novos eventos, e <strong>nunca por compensação</strong> mágica dos eventos passados.</p>
+      </div>
+    `;
   }
 }

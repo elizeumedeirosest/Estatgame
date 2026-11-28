@@ -1,6 +1,5 @@
 /* Jogo: Problema da Secretária (Parada Ótima / Regra dos 37%) */
 import { BaseGame } from '../../core/base-game.js';
-import { formatPercent, formatNumber, runMonteCarlo, shuffle } from '../../core/math-utils.js';
 
 export class SecretaryProblemGame extends BaseGame {
   constructor() {
@@ -8,13 +7,17 @@ export class SecretaryProblemGame extends BaseGame {
       id: 'secretaria',
       title: 'Problema da Secretária (Parada Ótima)',
       category: 'estrategia',
-      subtitle: 'Você entrevistará 20 candidatos em ordem aleatória. Rejeitou, perdeu. Quando você deve parar e fazer a oferta final?'
+      subtitle: 'Entreviste candidatos em ordem aleatória. Rejeitou, perdeu. Quando você deve parar e contratar?'
     });
 
-    this.totalCandidates = 20;
-    this.cutoffIndex = Math.round(this.totalCandidates / Math.E); // ~7 (37%)
-    this.stats = { games: 0, pickedBest: 0 };
-    this.startRound();
+    this.total = 20;
+    this.cutoff = Math.round(this.total / Math.E); // ~7 (37%)
+    this.candidates = [];
+    this.currentIndex = 0;
+    this.seenBest = 0;
+    this.bestOverall = 0;
+    this.gameOver = false;
+    this.chosen = null;
   }
 
   mount(container) {
@@ -23,66 +26,34 @@ export class SecretaryProblemGame extends BaseGame {
   }
 
   startRound() {
-    // 20 notas distintas de 1 a 100
     const scores = [];
-    while (scores.length < this.totalCandidates) {
+    while (scores.length < this.total) {
       const val = Math.floor(Math.random() * 100) + 1;
       if (!scores.includes(val)) scores.push(val);
     }
     this.candidates = scores;
     this.bestOverall = Math.max(...scores);
-
     this.currentIndex = 0;
     this.seenBest = 0;
     this.gameOver = false;
-    this.chosenScore = null;
-
+    this.chosen = null;
     this.updateUI();
   }
 
-  advanceCandidate(hireCurrent) {
+  step(hire) {
     if (this.gameOver) return;
+    const score = this.candidates[this.currentIndex];
 
-    const currentScore = this.candidates[this.currentIndex];
-
-    if (hireCurrent || this.currentIndex === this.totalCandidates - 1) {
+    if (hire || this.currentIndex === this.total - 1) {
       this.gameOver = true;
-      this.chosenScore = currentScore;
-      this.stats.games++;
-      if (this.chosenScore === this.bestOverall) {
-        this.stats.pickedBest++;
-      }
+      this.chosen = score;
     } else {
-      if (currentScore > this.seenBest) {
-        this.seenBest = currentScore;
+      if (score > this.seenBest) {
+        this.seenBest = score;
       }
       this.currentIndex++;
     }
-
     this.updateUI();
-  }
-
-  async runSimulation37Rule(rounds = 2000) {
-    await runMonteCarlo(() => {
-      const scores = Array.from({ length: this.totalCandidates }, () => Math.random());
-      const best = Math.max(...scores);
-
-      const cutoff = Math.floor(this.totalCandidates / Math.E);
-      let benchmark = Math.max(...scores.slice(0, cutoff));
-
-      let picked = scores[this.totalCandidates - 1]; // fallback
-      for (let i = cutoff; i < this.totalCandidates; i++) {
-        if (scores[i] > benchmark) {
-          picked = scores[i];
-          break;
-        }
-      }
-
-      this.stats.games++;
-      if (picked === best) {
-        this.stats.pickedBest++;
-      }
-    }, rounds, () => this.updateUI());
   }
 
   render() {
@@ -94,71 +65,64 @@ export class SecretaryProblemGame extends BaseGame {
     const root = document.getElementById('secRoot');
     if (!root) return;
 
-    const { candidates, currentIndex, totalCandidates, gameOver, chosenScore, bestOverall, stats, cutoffIndex } = this;
+    const { candidates, currentIndex, total, gameOver, chosen, bestOverall, cutoff, seenBest } = this;
     const currentScore = candidates[currentIndex];
-    const winRate = stats.games ? (stats.pickedBest / stats.games) : 0;
+    const isCalibrating = currentIndex < cutoff;
 
     root.innerHTML = `
       <div class="metrics-row">
         <div class="metric-card">
           <span class="metric-label">Candidato Atual</span>
-          <span class="metric-value tabular-nums">#${currentIndex + 1} de ${totalCandidates}</span>
-          <span class="metric-subtext">Fase: ${currentIndex < cutoffIndex ? 'Observação (Calibragem)' : 'Seleção Ativa'}</span>
+          <span class="metric-value tabular-nums">#${currentIndex + 1} de ${total}</span>
+          <span class="metric-subtext">Fase: ${isCalibrating ? 'Calibragem (1/e)' : 'Seleção Ativa'}</span>
+        </div>
+        <div class="metric-card" style="border-color: rgba(251, 146, 60, 0.35);">
+          <span class="metric-label">Melhor Nota Observada</span>
+          <span class="metric-value tabular-nums" style="color: #fb923c;">${seenBest || '-'} pts</span>
+          <span class="metric-subtext">Referência mínima para contratar</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Taxa de Sucesso Real</span>
-          <span class="metric-value tabular-nums" style="color: var(--cat-estrategia);">${formatPercent(winRate)}</span>
-          <span class="metric-subtext">Acertos: ${formatNumber(stats.pickedBest)} de ${formatNumber(stats.games)}</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">Teoria Ótima (1/e)</span>
-          <span class="metric-value tabular-nums" style="color: #10b981;">36.8%</span>
-          <span class="metric-subtext">Máximo matemático possível</span>
+          <span class="metric-label">Taxa Ótima Teórica</span>
+          <span class="metric-value tabular-nums" style="color: #10b981;">36.8% (1/e)</span>
+          <span class="metric-subtext">Ponto de parada ideal: após 7º candidato</span>
         </div>
       </div>
 
-      <!-- Candidato na Sala de Entrevista -->
-      <div style="background: var(--bg-surface-elevated); padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: center; gap: 14px;">
-        <span style="font-size: 13px; color: var(--text-secondary);">Candidato em Avaliação:</span>
-        <div style="font-size: 42px; font-weight: 700; color: #ffffff;" class="tabular-nums">
-          ${currentScore} <span style="font-size: 18px; color: var(--text-secondary); font-weight: 400;">/ 100 pts</span>
+      <div style="background: var(--bg-surface); padding: 36px 24px; border-radius: var(--radius-lg); border: 1px solid var(--border-card); display: flex; flex-direction: column; align-items: center; gap: 18px; margin: 16px 0;">
+        <span style="font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Candidato na Sala de Entrevista:</span>
+        <div class="tabular-nums" style="font-size: 56px; font-weight: 800; color: #ffffff;">
+          ${currentScore} <span style="font-size: 20px; color: var(--text-muted); font-weight: 500;">/ 100 pts</span>
         </div>
 
         ${gameOver ? `
-          <div style="padding: 10px 18px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; background: ${chosenScore === bestOverall ? 'rgba(16, 185, 129, 0.15); color: #86efac; border: 1px solid #10b981;' : 'rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid #ef4444;'};">
-            ${chosenScore === bestOverall 
-              ? '🎉 Você contratou o MELHOR candidato de todos!' 
-              : `Você contratou nota ${chosenScore}, mas a melhor nota do grupo era ${bestOverall}.`}
+          <div style="padding: 12px 24px; border-radius: var(--radius-md); font-size: 15px; font-weight: 800; background: ${chosen === bestOverall ? 'rgba(16, 185, 129, 0.15); color: #86efac; border: 1px solid #10b981;' : 'rgba(244, 63, 94, 0.15); color: #fca5a5; border: 1px solid #f43f5e;'};">
+            ${chosen === bestOverall ? '🎉 INCRÍVEL! Você contratou o MELHOR candidato de todos!' : `Você contratou nota ${chosen}, mas o melhor de todos era nota ${bestOverall}.`}
           </div>
         ` : `
-          <div style="display: flex; gap: 16px;">
+          <div class="game-controls">
             <button class="btn btn-outline" id="btnReject">Rejeitar e Próximo ⏭️</button>
             <button class="btn btn-primary" id="btnHire">Contratar Agora! ✍️</button>
           </div>
         `}
       </div>
 
-      <div class="simulation-bar">
-        ${gameOver ? '<button class="btn btn-primary" id="btnNextSecretary">Nova Entrevista</button>' : '<span>Dica: Rejeite os primeiros 7 (37%) para calibrar a referência!</span>'}
-        <div class="sim-actions">
-          <button class="btn btn-outline" id="btnSim37k">+2.000 com Regra dos 37%</button>
-          <button class="btn btn-danger" id="btnResetSec">Zerar</button>
-        </div>
+      <div class="game-controls">
+        ${gameOver ? '<button class="btn btn-primary" id="btnNextSec">Entrevistar Nova Turma de 20</button>' : ''}
       </div>
-
-      ${this.renderInsights(
-        'Dilema comum: Se você contrata os primeiros candidatos, corre o risco de perder talentos incríveis que viriam depois. Se espera demais, o melhor candidato já passou e foi rejeitado irreversivelmente!',
-        'A matemática da <strong>Parada Ótima (Optimal Stopping)</strong> prova rigorosamente que a estratégia perfeita é rejeitar sem contratar exatamente os primeiros <strong>1/e ≈ 36.8%</strong> dos candidatos (7 em 20). Use esses primeiros apenas como referência. Depois disso, contrate imediatamente o primeiro candidato que for melhor do que todos os que você viu até então!'
-      )}
     `;
 
-    root.querySelector('#btnReject')?.addEventListener('click', () => this.advanceCandidate(false));
-    root.querySelector('#btnHire')?.addEventListener('click', () => this.advanceCandidate(true));
-    root.querySelector('#btnNextSecretary')?.addEventListener('click', () => this.startRound());
-    root.querySelector('#btnSim37k')?.addEventListener('click', () => this.runSimulation37Rule(2000));
-    root.querySelector('#btnResetSec')?.addEventListener('click', () => {
-      this.stats = { games: 0, pickedBest: 0 };
-      this.startRound();
-    });
+    root.querySelector('#btnReject')?.addEventListener('click', () => this.step(false));
+    root.querySelector('#btnHire')?.addEventListener('click', () => this.step(true));
+    root.querySelector('#btnNextSec')?.addEventListener('click', () => this.startRound());
+  }
+
+  getTheoremContent() {
+    return `
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <p><strong>A Regra dos 36,8% (1/e) da Parada Ótima:</strong></p>
+        <p>O dilema da secretária (ou da busca pelo par perfeito/apartamento) é formalizado pelo problema da parada ideal.</p>
+        <p>A matemática prova rigorosamente que a probabilidade de selecionar o melhor candidato absoluto é maximizada rejeitando sem contratar exatamente os primeiros <strong>1/e ≈ 36,8%</strong> (7 em cada 20). Eles servem apenas para calibrar o seu padrão de qualidade. A partir do 8º, contrate imediatamente o primeiro que superar todos os que você viu antes!</p>
+      </div>
+    `;
   }
 }

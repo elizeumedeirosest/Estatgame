@@ -202,7 +202,7 @@ export class GaltonBoardGame extends BaseGame {
       <div style="display: flex; flex-direction: column; gap: 12px;">
         <p><strong>Teorema Central do Limite & Distribuição Binomial:</strong></p>
         <p>Criado por Sir Francis Galton em 1889 (a famosa <em>Bean Machine</em> ou Quincunx), este aparelho prova fisicamente como o caos de eventos aleatórios individuais se transforma em ordem rigorosa.</p>
-        <p>Ao atingir cada pino, a bolinha tem 50% de chance de ir para a esquerda (0) e 50% para a direita (1). A posição final é a <strong>soma de $N$ variáveis aleatórias independentes</strong>: uma distribuição Binomial $B(N, 0.5)$.</p>
+        <p>Ao atingir cada pino, a bolinha tem 50% de chance de ir para a esquerda (0) e 50% para a direita (1). A posição final é a <strong>soma de <code>N</code> variáveis aleatórias independentes</strong>: uma distribuição Binomial <code>B(N, 0.5)</code>.</p>
         <p>Pelo Teorema Central do Limite, conforme o número de linhas e de bolinhas cresce, a distribuição discreta converge perfeitamente para a <strong>Curva Normal Gaussiana contínua</strong>:</p>
         <p style="font-family: var(--font-mono); color: var(--accent-gold);">f(x) = (1 / (σ √(2π))) × e^(-(x - μ)² / (2σ²))</p>
       </div>

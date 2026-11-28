@@ -9,34 +9,32 @@ export class BaseGame {
     this.container = null;
   }
 
-  /**
-   * Chamado pelo AppController para carregar o jogo
-   */
   mount(container) {
     this.container = container;
     this.render();
   }
 
-  /**
-   * Limpeza de listeners ou loops de animação
-   */
   destroy() {
     this.container = null;
   }
 
-  /**
-   * Renderiza a área exclusiva de jogo
-   */
   render() {
     throw new Error('Método render() deve ser implementado pelo jogo.');
   }
 
   /**
-   * Retorna a explicação matemática/teorema para a subseção inferior
+   * Helper seguro de retrocompatibilidade para jogos que chamam renderInsights
+   */
+  renderInsights(intuitionText, realityText) {
+    return '';
+  }
+
+  /**
+   * Retorna a explicação matemática e o teorema para a subseção dedicada
    */
   getTheoremContent() {
     return `
-      <p style="color: var(--text-body);">Este experimento demonstra a divergência entre a intuição probabilística imediata e a estrutura formal do espaço amostral.</p>
+      <p style="color: var(--text-body);">Este experimento demonstra como a intuição humana comum diverge da estrutura matemática real do espaço amostral.</p>
     `;
   }
 }

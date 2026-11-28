@@ -1,6 +1,5 @@
 /* Jogo: Dilema dos Prisioneiros */
 import { BaseGame } from '../../core/base-game.js';
-import { formatNumber } from '../../core/math-utils.js';
 
 export class PrisonersDilemmaGame extends BaseGame {
   constructor() {
@@ -8,21 +7,21 @@ export class PrisonersDilemmaGame extends BaseGame {
       id: 'dilema-prisioneiros',
       title: 'Dilema dos Prisioneiros',
       category: 'estrategia',
-      subtitle: 'Cooperar ou Trair? Descubra o Equilíbrio de Nash e o poder da estratégia Olho por Olho (Tit for Tat).'
+      subtitle: 'Cooperar ou Trair? Descubra o Equilíbrio de Nash e a eficácia de Olho por Olho (Tit for Tat).'
     });
 
     this.round = 0;
     this.history = [];
     this.scores = { player: 0, opponent: 0 };
-    this.opponentStrategy = 'tit-for-tat'; // 'tit-for-tat', 'always-defect', 'always-cooperate', 'random'
+    this.opponentStrategy = 'tit-for-tat';
   }
 
   mount(container) {
     super.mount(container);
-    this.resetGame();
+    this.reset();
   }
 
-  resetGame() {
+  reset() {
     this.round = 0;
     this.history = [];
     this.scores = { player: 0, opponent: 0 };
@@ -34,45 +33,36 @@ export class PrisonersDilemmaGame extends BaseGame {
     if (this.opponentStrategy === 'always-cooperate') return 'cooperate';
     if (this.opponentStrategy === 'random') return Math.random() < 0.5 ? 'cooperate' : 'defect';
 
-    // Tit-for-tat: coopera na primeira, depois copia o último movimento do jogador
-    if (this.opponentStrategy === 'tit-for-tat') {
-      if (this.history.length === 0) return 'cooperate';
-      return this.history[this.history.length - 1].player;
-    }
-
-    return 'cooperate';
+    // Tit for Tat
+    if (this.history.length === 0) return 'cooperate';
+    return this.history[0].player;
   }
 
   playMove(playerMove) {
-    const opponentMove = this.getOpponentMove();
-    let playerPoints = 0;
-    let opponentPoints = 0;
+    const oppMove = this.getOpponentMove();
+    let pPts = 0;
+    let oPts = 0;
 
-    // Matriz de Payoffs (Pontos clássicos de Axelrod)
-    // Ambos Cooperam: (3, 3)
-    // Você Trai, Oponente Coopera: (5, 0)
-    // Você Coopera, Oponente Trai: (0, 5)
-    // Ambos Traem: (1, 1)
-    if (playerMove === 'cooperate' && opponentMove === 'cooperate') {
-      playerPoints = 3; opponentPoints = 3;
-    } else if (playerMove === 'defect' && opponentMove === 'cooperate') {
-      playerPoints = 5; opponentPoints = 0;
-    } else if (playerMove === 'cooperate' && opponentMove === 'defect') {
-      playerPoints = 0; opponentPoints = 5;
+    if (playerMove === 'cooperate' && oppMove === 'cooperate') {
+      pPts = 3; oPts = 3;
+    } else if (playerMove === 'defect' && oppMove === 'cooperate') {
+      pPts = 5; oPts = 0;
+    } else if (playerMove === 'cooperate' && oppMove === 'defect') {
+      pPts = 0; oPts = 5;
     } else {
-      playerPoints = 1; opponentPoints = 1;
+      pPts = 1; oPts = 1;
     }
 
     this.round++;
-    this.scores.player += playerPoints;
-    this.scores.opponent += opponentPoints;
+    this.scores.player += pPts;
+    this.scores.opponent += oPts;
 
-    this.history.push({
+    this.history.unshift({
       round: this.round,
       player: playerMove,
-      opponent: opponentMove,
-      playerPoints,
-      opponentPoints
+      opp: oppMove,
+      pPts,
+      oPts
     });
 
     this.updateUI();
@@ -93,69 +83,69 @@ export class PrisonersDilemmaGame extends BaseGame {
       <div class="metrics-row">
         <div class="metric-card">
           <span class="metric-label">Sua Pontuação</span>
-          <span class="metric-value tabular-nums" style="color: #3b82f6;">${scores.player} pts</span>
+          <span class="metric-value tabular-nums" style="color: #38bdf8;">${scores.player} pts</span>
           <span class="metric-subtext">Média: ${round ? (scores.player / round).toFixed(1) : 0} pts/rodada</span>
         </div>
-        <div class="metric-card">
+        <div class="metric-card" style="border-color: rgba(251, 146, 60, 0.35);">
           <span class="metric-label">Pontuação do Oponente</span>
-          <span class="metric-value tabular-nums" style="color: var(--cat-estrategia);">${scores.opponent} pts</span>
+          <span class="metric-value tabular-nums" style="color: #fb923c;">${scores.opponent} pts</span>
           <span class="metric-subtext">Estratégia: ${opponentStrategy}</span>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Rodada Atual</span>
-          <span class="metric-value tabular-nums">${round}</span>
+          <span class="metric-label">Rodada</span>
+          <span class="metric-value tabular-nums">#${round}</span>
           <span class="metric-subtext">Partidas iteradas</span>
         </div>
       </div>
 
-      <!-- Seletor de Oponente e Ações do Jogador -->
-      <div style="background: var(--bg-surface-elevated); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 16px;">
+      <div style="background: var(--bg-surface); padding: 24px; border-radius: var(--radius-lg); border: 1px solid var(--border-card); display: flex; flex-direction: column; gap: 20px;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-          <span style="font-size: 13px; font-weight: 600;">Estratégia do Oponente:</span>
-          <select id="selectStrategy" style="background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-default); padding: 6px 12px; border-radius: var(--radius-sm); font-size: 13px;">
+          <span style="font-size: 14px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Mente do Oponente:</span>
+          <select id="selectStrategy" style="background: var(--bg-deep); color: var(--text-white); border: 1px solid var(--border-card); padding: 8px 14px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;">
             <option value="tit-for-tat" ${opponentStrategy === 'tit-for-tat' ? 'selected' : ''}>Olho por Olho (Tit for Tat)</option>
-            <option value="always-defect" ${opponentStrategy === 'always-defect' ? 'selected' : ''}>Sempre Trair (Egoísta Estrito)</option>
+            <option value="always-defect" ${opponentStrategy === 'always-defect' ? 'selected' : ''}>Sempre Trair (Egoísta)</option>
             <option value="always-cooperate" ${opponentStrategy === 'always-cooperate' ? 'selected' : ''}>Sempre Cooperar (Ingênuo)</option>
             <option value="random" ${opponentStrategy === 'random' ? 'selected' : ''}>Aleatório (50/50)</option>
           </select>
         </div>
 
-        <div style="display: flex; justify-content: center; gap: 16px;">
-          <button class="btn btn-primary" id="btnCooperate" style="padding: 12px 28px; font-size: 14px; background: #10b981; border-color: #10b981; color: #ffffff;">
+        <div class="game-controls">
+          <button class="btn btn-primary" id="btnCoop" style="background: #10b981; color: #ffffff; padding: 12px 28px; font-size: 15px;">
             🤝 Cooperar (+3 se mútuo)
           </button>
-          <button class="btn btn-danger" id="btnDefect" style="padding: 12px 28px; font-size: 14px;">
+          <button class="btn btn-danger" id="btnDefect" style="padding: 12px 28px; font-size: 15px;">
             🗡️ Trair (+5 se ele cooperar)
           </button>
         </div>
       </div>
 
       <!-- Trilha das Rodadas Anteriores -->
-      <div style="background: var(--bg-surface-elevated); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px;">
-        <span style="font-size: 13px; font-weight: 600;">Últimas Decisões:</span>
-        <div style="display: flex; gap: 8px; overflow-x: auto; min-height: 48px; align-items: center;">
-          ${history.length === 0 ? '<span style="color: var(--text-tertiary); font-size: 13px;">Faça sua primeira jogada acima.</span>' : ''}
-          ${history.slice(-15).map(h => `
-            <div style="padding: 6px 10px; border-radius: var(--radius-sm); background: var(--bg-subtle); border: 1px solid var(--border-subtle); font-size: 12px; text-align: center; flex-shrink: 0;">
-              <div style="font-size: 10px; color: var(--text-tertiary);">R#${h.round}</div>
-              <div>${h.player === 'cooperate' ? '🤝' : '🗡️'} vs ${h.opponent === 'cooperate' ? '🤝' : '🗡️'}</div>
-              <div class="tabular-nums" style="font-size: 10px; color: #9ca3af;">+${h.playerPoints} / +${h.opponentPoints}</div>
-            </div>
-          `).join('')}
-        </div>
+      <div style="display: flex; gap: 8px; overflow-x: auto; padding: 4px 0;">
+        ${history.slice(0, 10).map(h => `
+          <div style="padding: 8px 12px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 12px; text-align: center; flex-shrink: 0;">
+            <div style="color: var(--text-muted);">R#${h.round}</div>
+            <div style="font-size: 16px; margin: 2px 0;">${h.player === 'cooperate' ? '🤝' : '🗡️'} vs ${h.opp === 'cooperate' ? '🤝' : '🗡️'}</div>
+            <div class="tabular-nums" style="font-weight: 700; color: #94a3b8;">+${h.pPts} / +${h.oPts}</div>
+          </div>
+        `).join('')}
       </div>
-
-      ${this.renderInsights(
-        'Em uma rodada única isolada, o Equilíbrio de Nash força ambos a trair (Defect): trair é dominante porque garante mais pontos se o outro cooperar e evita o pior resultado se o outro trair. Como resultado, ambos ganham apenas 1 ponto em vez de 3.',
-        'Nos torneios de Robert Axelrod com jogos repetidos, a estratégia vencedora universal foi <strong>Olho por Olho (Tit for Tat)</strong>: começa cooperando e depois simplesmente faz o que o outro fez na rodada anterior. Ela é clara, generosa, vingativa quando provocada e rápida em perdoar!'
-      )}
     `;
 
     root.querySelector('#selectStrategy')?.addEventListener('change', (e) => {
       this.opponentStrategy = e.target.value;
-      this.resetGame();
+      this.reset();
     });
-    root.querySelector('#btnCooperate')?.addEventListener('click', () => this.playMove('cooperate'));
+    root.querySelector('#btnCoop')?.addEventListener('click', () => this.playMove('cooperate'));
     root.querySelector('#btnDefect')?.addEventListener('click', () => this.playMove('defect'));
+  }
+
+  getTheoremContent() {
+    return `
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <p><strong>Equilíbrio de Nash vs Cooperação Repetida (Axelrod):</strong></p>
+        <p>Em uma única rodada isolada, trair é a estratégia dominante e gera o Equilíbrio de Nash ineficiente (1 pt para cada). Porém, na vida real as interações são repetidas.</p>
+        <p>No famoso torneio de Robert Axelrod, a estratégia campeã absoluta foi <strong>Olho por Olho (Tit for Tat)</strong>: coopera na primeira jogada e depois replica exatamente o que o outro jogador fez na rodada anterior. Ela pune a traição imediatamente, mas perdoa assim que o oponente volta a cooperar!</p>
+      </div>
+    `;
   }
 }

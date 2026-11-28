@@ -1,4 +1,4 @@
-/* Catálogo de Categorias e Jogos com Ícones Exclusivos */
+/* Catálogo de Categorias e Jogos - EstatGame */
 
 // Ilusões
 import { MontyHallGame } from './games/ilusoes/monty-hall.js';
@@ -30,9 +30,9 @@ export const CATEGORIES = {
     id: 'ilusoes',
     name: 'Ilusões',
     color: '#f59e0b',
-    description: 'Quando a intuição matemática parece óbvia, mas está 100% errada.',
+    description: 'Problemas clássicos onde a intuição inicial humana falha de forma espetacular. O espaço amostral reserva surpresas matemáticas que desafiam o bom senso.',
     iconSvg: `
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
         <circle cx="12" cy="12" r="3"/>
       </svg>
@@ -42,9 +42,9 @@ export const CATEGORIES = {
     id: 'sorte',
     name: 'Sorte',
     color: '#10b981',
-    description: 'A natureza da aleatoriedade, dependência e a falácia de que o destino compensa.',
+    description: 'A natureza da probabilidade pura, independência estatística, expectativa matemática e a falsa crença de que eventos passados influenciam moedas e dados.',
     iconSvg: `
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="9"/>
         <path d="M12 7v5l3 3"/>
       </svg>
@@ -53,10 +53,10 @@ export const CATEGORIES = {
   julgamento: {
     id: 'julgamento',
     name: 'Julgamento',
-    color: '#3b82f6',
-    description: 'Armadilhas de dados na vida real: aviões, testes médicos e médias distorcidas.',
+    color: '#6366f1',
+    description: 'Armadilhas na interpretação de dados do mundo real. Da blindagem de bombardeiros da 2ª Guerra Mundial até testes laboratoriais e ilusões de treinamento esportivo.',
     iconSvg: `
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
         <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
         <path d="M7 21h10"/>
@@ -68,10 +68,10 @@ export const CATEGORIES = {
   estrategia: {
     id: 'estrategia',
     name: 'Estratégia',
-    color: '#f97316',
-    description: 'Teoria dos jogos, cooperação vs traição e o momento ótimo de tomar decisões.',
+    color: '#fb923c',
+    description: 'Teoria dos jogos e tomada de decisões sob incerteza. Equilíbrios de cooperação, traição e a matemática para encontrar o momento ótimo de parar.',
     iconSvg: `
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M12 2a3 3 0 0 0-3 3c0 .87.37 1.66.97 2.2L8 16h8l-1.97-8.8A3 3 0 0 0 15 5a3 3 0 0 0-3-3Z"/>
         <path d="M6 20h12v2H6z"/>
       </svg>
@@ -80,10 +80,10 @@ export const CATEGORIES = {
   caos: {
     id: 'caos',
     name: 'Caos',
-    color: '#a855f7',
-    description: 'Pequenas decisões aleatórias gerando ordem rigorosa ou caminhos congelados.',
+    color: '#c084fc',
+    description: 'Processos estocásticos onde colisões imprevisíveis geram ordem determinística (Curva Normal) ou onde pequenos acidentes históricos congelam o futuro (Urna de Pólya).',
     iconSvg: `
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M4 12a8 8 0 0 1 14.93-4"/>
         <path d="M20 12a8 8 0 0 1-14.93 4"/>
         <circle cx="12" cy="12" r="2"/>
@@ -97,33 +97,33 @@ export const GAMES = [
   {
     id: 'monty-hall',
     category: 'ilusoes',
-    title: 'Problema de Monty Hall',
-    badge: '3 Portas',
-    description: 'A clássica escolha de TV. O apresentador abre uma cabra: vale a pena trocar?',
+    title: 'Monty Hall',
+    icon: '🚪',
+    description: 'A clássica escolha entre 3 portas. Vale a pena trocar?',
     create: () => new MontyHallGame()
   },
   {
     id: 'aniversarios',
     category: 'ilusoes',
     title: 'Paradoxo dos Aniversários',
-    badge: 'Combinatória',
-    description: 'Quantas pessoas em uma sala são necessárias para mais de 50% de mesma data?',
+    icon: '🎂',
+    description: 'Apenas 23 pessoas bastam para 50% de mesma data.',
     create: () => new BirthdayParadoxGame()
   },
   {
     id: 'dois-filhos',
     category: 'ilusoes',
-    title: 'Problema dos Dois Filhos',
-    badge: 'Condicional',
-    description: 'Sabendo que ao menos um é menino, qual a chance de ambos serem meninos?',
+    title: 'Dois Filhos',
+    icon: '👦',
+    description: 'Pelo menos um é menino: por que a chance de 2 meninos é só 1/3?',
     create: () => new TwoChildrenGame()
   },
   {
     id: 'dois-envelopes',
     category: 'ilusoes',
     title: 'Dois Envelopes',
-    badge: 'Valor Esperado',
-    description: 'Um envelope tem o dobro do outro. Vale a pena trocar sempre?',
+    icon: '✉️',
+    description: 'Um envelope contém o dobro do outro. Trocar sempre é ilusão?',
     create: () => new TwoEnvelopesGame()
   },
 
@@ -132,24 +132,24 @@ export const GAMES = [
     id: 'falacia-jogador',
     category: 'sorte',
     title: 'Falácia do Jogador',
-    badge: 'Independência',
-    description: 'Após 5 caras seguidas, será que a moeda "precisa" dar coroa agora?',
+    icon: '🪙',
+    description: 'Após 5 caras seguidas, a moeda precisa dar coroa?',
     create: () => new GamblersFallacyGame()
   },
   {
     id: 'sao-petersburgo',
     category: 'sorte',
-    title: 'Paradoxo de São Petersburgo',
-    badge: 'Utilidade',
-    description: 'Um jogo com valor esperado matematicamente infinito, mas pouco atraente.',
+    title: 'São Petersburgo',
+    icon: '🎰',
+    description: 'Prêmio com retorno esperado infinito e utilidade humana real.',
     create: () => new SaintPetersburgGame()
   },
   {
     id: 'dados-nao-transitivos',
     category: 'sorte',
     title: 'Dados de Efron',
-    badge: 'Intransitivo',
-    description: 'Dados como Pedra, Papel e Tesoura: quem escolhe primeiro sempre perde!',
+    icon: '🎲',
+    description: 'Ciclo pedra-papel-tesoura: quem joga primeiro sempre perde.',
     create: () => new IntransitiveDiceGame()
   },
 
@@ -158,32 +158,32 @@ export const GAMES = [
     id: 'vies-sobrevivencia',
     category: 'julgamento',
     title: 'Viés de Sobrevivência',
-    badge: 'Abraham Wald',
-    description: 'Onde blindar os aviões da 2ª Guerra? A decisão que salvou milhares de vidas.',
+    icon: '✈️',
+    description: 'Onde blindar os aviões da 2ª Guerra Mundial? A sacada de Wald.',
     create: () => new SurvivorshipBiasGame()
   },
   {
     id: 'paradoxo-simpson',
     category: 'julgamento',
     title: 'Paradoxo de Simpson',
-    badge: 'Variáveis Ocultas',
-    description: 'O remédio A é melhor para casos leves e graves, mas parece pior no total.',
+    icon: '💊',
+    description: 'O remédio A vence em tudo, mas parece perder no total.',
     create: () => new SimpsonsParadoxGame()
   },
   {
     id: 'regressao-media',
     category: 'julgamento',
     title: 'Regressão à Média',
-    badge: 'Treinador',
-    description: 'Por que achamos que broncas melhoram e elogios estragam o desempenho?',
+    icon: '🏃',
+    description: 'Por que achamos que broncas melhoram e elogios atrapalham?',
     create: () => new RegressionToMeanGame()
   },
   {
     id: 'teste-medico',
     category: 'julgamento',
     title: 'Teste Médico (Bayes)',
-    badge: 'Falso Positivo',
-    description: 'Teste 99% preciso em doença de 0.1%: testar positivo dá apenas 9% de chance real.',
+    icon: '🩺',
+    description: 'Com teste 99% preciso, dar positivo dá só 9% de doença real.',
     create: () => new MedicalTestGame()
   },
 
@@ -192,16 +192,16 @@ export const GAMES = [
     id: 'dilema-prisioneiros',
     category: 'estrategia',
     title: 'Dilema dos Prisioneiros',
-    badge: 'Teoria dos Jogos',
-    description: 'Cooperar ou trair? Jogue rodadas consecutivas contra diferentes mentes.',
+    icon: '🤝',
+    description: 'Cooperar ou trair? Duelo contra Olho por Olho e outras mentes.',
     create: () => new PrisonersDilemmaGame()
   },
   {
     id: 'secretaria',
     category: 'estrategia',
     title: 'Problema da Secretária',
-    badge: 'Parada Ótima',
-    description: 'A regra matemática dos 37% para escolher o melhor sem poder voltar atrás.',
+    icon: '📄',
+    description: 'A regra dos 37% (1/e) para escolher o melhor candidato.',
     create: () => new SecretaryProblemGame()
   },
 
@@ -210,16 +210,16 @@ export const GAMES = [
     id: 'galton',
     category: 'caos',
     title: 'Tabuleiro de Galton',
-    badge: 'Curva Normal',
-    description: 'Centenas de bolinhas caindo entre pinos e convergindo para a curva em sino.',
+    icon: '⚪',
+    description: 'O caos de colisões individuais formando a curva de Gauss.',
     create: () => new GaltonBoardGame()
   },
   {
     id: 'urna-polya',
     category: 'caos',
     title: 'Urna de Pólya',
-    badge: 'Path Dependence',
-    description: 'Reforço probabilístico onde pequenos acasos iniciais moldam o futuro.',
+    icon: '🔮',
+    description: 'Processo auto-reforçado onde o início congela o destino.',
     create: () => new PolyaUrnGame()
   }
 ];

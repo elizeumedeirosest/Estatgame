@@ -108,7 +108,7 @@ export class GamblersFallacyGame extends BaseGame {
 
       <!-- Moeda Visual Monumental -->
       <div class="coin-stage">
-        <div class="coin-hero-visual" style="border-color: ${lastResult === 'K' ? 'var(--accent-cyan)' : 'var(--accent-gold)'}; color: ${lastResult === 'K' ? 'var(--accent-cyan)' : 'var(--accent-gold)'};">
+        <div class="coin-hero-visual" style="border-color: ${lastResult === 'K' ? 'var(--accent)' : 'var(--accent-gold)'}; color: ${lastResult === 'K' ? 'var(--accent)' : 'var(--accent-gold)'};">
           ${lastResult}
         </div>
         <span style="font-size: 14px; font-weight: 700; color: var(--text-white);">

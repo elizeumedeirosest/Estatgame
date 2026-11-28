@@ -1,6 +1,6 @@
 /* Componentes de UI - EstatGame */
 
-/* Botões */
+/* Botões base */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -22,47 +22,34 @@
 
 .btn:hover {
   background: var(--bg-card-hover);
-  border-color: var(--border-card-hover);
+  border-color: rgba(99, 102, 241, 0.3);
   transform: translateY(-1px);
 }
 
-.btn:active {
-  transform: scale(0.98);
-}
+.btn:active { transform: scale(0.98); }
 
 .btn-primary {
-  background: var(--text-white);
-  color: var(--text-dark);
+  background: var(--accent);
+  color: #ffffff;
   border-color: transparent;
-  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.15);
+  box-shadow: 0 2px 16px rgba(99, 102, 241, 0.3);
 }
 
 .btn-primary:hover {
-  background: #f1f5f9;
-  box-shadow: 0 4px 18px rgba(255, 255, 255, 0.25);
-}
-
-.btn-accent {
-  background: var(--accent-blue);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 20px var(--accent-blue-glow);
-}
-
-.btn-accent:hover {
-  background: #1d4ed8;
-  box-shadow: 0 0 28px var(--accent-blue-glow);
+  background: #4f46e5;
+  box-shadow: 0 4px 24px rgba(99, 102, 241, 0.45);
+  border-color: transparent;
 }
 
 .btn-gold {
   background: linear-gradient(135deg, #f59e0b, #d97706);
   color: #07080c;
   font-weight: 700;
-  box-shadow: 0 0 20px var(--accent-gold-glow);
 }
 
 .btn-gold:hover {
   background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  border-color: transparent;
 }
 
 .btn-outline {
@@ -71,8 +58,8 @@
 }
 
 .btn-outline:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: var(--border-card-hover);
+  background: rgba(99, 102, 241, 0.08);
+  border-color: rgba(99, 102, 241, 0.35);
 }
 
 .btn-ghost {
@@ -88,45 +75,41 @@
 }
 
 .btn-danger {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
-  border-color: rgba(239, 68, 68, 0.3);
+  background: rgba(244, 63, 94, 0.12);
+  color: #f43f5e;
+  border-color: rgba(244, 63, 94, 0.25);
 }
 
-.btn-danger:hover {
-  background: rgba(239, 68, 68, 0.25);
-}
+.btn-danger:hover { background: rgba(244, 63, 94, 0.2); }
 
-/* Painéis de Métricas do Jogo */
+/* Métricas dos Jogos */
 .metrics-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
 }
 
 .metric-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-md);
-  padding: 16px 20px;
+  padding: 14px 18px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  position: relative;
-  overflow: hidden;
+  gap: 3px;
 }
 
 .metric-label {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .metric-value {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 800;
   color: var(--text-white);
   line-height: 1.1;
@@ -135,14 +118,15 @@
 .metric-subtext {
   font-size: 11px;
   color: var(--text-body);
+  font-family: var(--font-mono);
 }
 
-/* Painel de Ações Rápidas no Jogo */
+/* Área de controles do jogo */
 .game-controls {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
   padding: 8px 0;
 }

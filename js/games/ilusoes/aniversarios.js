@@ -78,7 +78,7 @@ export class BirthdayParadoxGame extends BaseGame {
       <div style="background: var(--bg-surface); padding: 22px; border-radius: var(--radius-md); border: 1px solid var(--border-card); display: flex; flex-direction: column; gap: 12px;">
         <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 600;">
           <span>Ajuste a quantidade de pessoas na sala:</span>
-          <span class="tabular-nums" style="color: var(--accent-cyan); font-size: 16px;">${this.groupSize} pessoas</span>
+          <span class="tabular-nums" style="color: var(--accent); font-size: 16px;">${this.groupSize} pessoas</span>
         </div>
         <input type="range" id="bdaySlider" min="2" max="60" value="${this.groupSize}" style="width: 100%; accent-color: var(--accent-gold); cursor: pointer;" />
       </div>

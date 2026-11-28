@@ -1,51 +1,60 @@
-/* Tokens de Design - EstatGame (60-30-10: Obsidian, Slate, Electric Blue & Gold) */
+/* Tokens de Design — EstatGame (Paleta Premium Sofisticada) */
 :root {
-  /* 60% Dominante - Obsidian Profundo */
-  --bg-deep: #07080c;
-  --bg-surface: #0e1118;
-  --bg-card: #131722;
-  --bg-card-hover: #1a2030;
-  --bg-overlay: rgba(7, 8, 12, 0.85);
+  /* Fundos: slate profundo, não pitch black */
+  --bg-deep:    #07080f;
+  --bg-surface: #0c0e1a;
+  --bg-card:    #111526;
+  --bg-card-hover: #171c30;
+  --bg-overlay: rgba(7, 8, 15, 0.94);
 
-  /* 30% Neutro Estrutural & Texto */
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-card: rgba(255, 255, 255, 0.1);
-  --border-card-hover: rgba(255, 255, 255, 0.25);
-  --text-white: #ffffff;
-  --text-body: #94a3b8;
-  --text-muted: #64748b;
-  --text-dark: #07080c;
+  /* Bordas sutis */
+  --border-subtle:     rgba(255, 255, 255, 0.055);
+  --border-card:       rgba(255, 255, 255, 0.09);
+  --border-card-hover: rgba(99, 102, 241, 0.45);
 
-  /* 10% Acentos - Electric Blue & Warm Gold */
-  --accent-blue: #2563eb;
-  --accent-blue-glow: rgba(37, 99, 235, 0.35);
-  --accent-cyan: #38bdf8;
-  --accent-gold: #f59e0b;
-  --accent-gold-glow: rgba(245, 158, 11, 0.25);
-  --accent-gold-light: #fbbf24;
+  /* Texto */
+  --text-white: #f1f5f9;
+  --text-body:  #94a3b8;
+  --text-muted: #4b5563;
+  --text-dark:  #07080f;
 
-  /* Cores das 5 Categorias */
-  --cat-ilusoes: #f59e0b;
-  --cat-sorte: #10b981;
-  --cat-julgamento: #3b82f6;
-  --cat-estrategia: #f97316;
-  --cat-caos: #a855f7;
+  /* Acento principal: Índigo/Violeta suave — um único elemento brilhante */
+  --accent:          #6366f1;
+  --accent-soft:     rgba(99, 102, 241, 0.18);
+  --accent-glow:     rgba(99, 102, 241, 0.28);
 
-  /* Tipografia Personalizada */
-  --font-display: 'Syne', sans-serif;
-  --font-body: 'Plus Jakarta Sans', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  /* Acento secundário: âmbar quente, não dourado gritante */
+  --accent-gold:     #d97706;
+  --accent-gold-soft:rgba(217, 119, 6, 0.18);
+  --accent-gold-glow:rgba(217, 119, 6, 0.3);
 
-  /* Raios e Formas */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  /* Acento terciário: verde esmeralda suave */
+  --accent-green: #10b981;
+  --accent-red:   #f43f5e;
+
+  /* Cores das Categorias (únicas por categoria, moderadas) */
+  --cat-ilusoes:    #f59e0b;
+  --cat-sorte:      #10b981;
+  --cat-julgamento: #6366f1;
+  --cat-estrategia: #fb923c;
+  --cat-caos:       #a78bfa;
+
+  /* Tipografia */
+  --font-display: 'Syne', 'Space Grotesk', sans-serif;
+  --font-body:    'Plus Jakarta Sans', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+
+  /* Shape & Motion */
+  --radius-sm:   8px;
+  --radius-md:   14px;
+  --radius-lg:   20px;
+  --radius-xl:   28px;
   --radius-full: 9999px;
-
-  /* Transições Táteis */
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast: 160ms;
-  --duration-normal: 260ms;
+  --ease-out:    cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --duration-fast:   160ms;
+  --duration-normal: 280ms;
+  --duration-slow:   420ms;
 }
 
 *, *::before, *::after {
@@ -58,19 +67,23 @@ body {
   background-color: var(--bg-deep);
   color: var(--text-white);
   font-family: var(--font-body);
-  line-height: 1.6;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
+  position: relative;
 }
 
-h1, h2, h3, .font-display {
-  font-family: var(--font-display);
-  letter-spacing: -0.03em;
-  font-weight: 800;
+/* Fundo: nebulosa suave com gradiente radial — sem partículas neon */
+#bgCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 1;
 }
 
 .tabular-nums {
@@ -79,21 +92,10 @@ h1, h2, h3, .font-display {
 }
 
 ::selection {
-  background: var(--accent-blue);
+  background: var(--accent);
   color: #ffffff;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg-deep);
-}
-::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: var(--radius-full);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #334155;
-}
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track  { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb  { background: rgba(99, 102, 241, 0.3); border-radius: var(--radius-full); }

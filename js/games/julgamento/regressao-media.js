@@ -1,6 +1,6 @@
 /* Jogo: Regressão à Média */
 import { BaseGame } from '../../core/base-game.js';
-import { formatNumber, randomInt } from '../../core/math-utils.js';
+import { randomInt, formatNumber } from '../../core/math-utils.js';
 
 export class RegressionToMeanGame extends BaseGame {
   constructor() {
@@ -8,126 +8,116 @@ export class RegressionToMeanGame extends BaseGame {
       id: 'regressao-media',
       title: 'Regressão à Média',
       category: 'julgamento',
-      subtitle: 'Simulador de Treinador: Quando o atleta joga muito mal e toma bronca, ele quase sempre melhora na próxima. A bronca funcionou?'
+      subtitle: 'Simulador de Treinador: Quando o atleta vai mal e toma bronca, na próxima melhora. A bronca funcionou?'
     });
 
-    this.rounds = 0;
     this.broncaStats = { total: 0, improved: 0 };
     this.elogioStats = { total: 0, dropped: 0 };
-    this.athleteHistory = [];
+    this.currentScore = 70;
+    this.history = [];
   }
 
   mount(container) {
     super.mount(container);
-    this.simulateMatch();
+    this.newMatch();
   }
 
-  simulateMatch() {
-    // Desempenho = Habilidade Fixa (70) + Sorte/Ruído (-30 a +30)
-    const baseSkill = 70;
+  newMatch() {
+    const base = 70;
     const noise = randomInt(-30, 30);
-    const score = Math.max(0, Math.min(100, baseSkill + noise));
-
-    this.currentAthlete = { score, lastAction: null };
+    this.currentScore = Math.max(0, Math.min(100, base + noise));
     this.updateUI();
   }
 
-  applyCoachAction(action) {
-    const prevScore = this.currentAthlete.score;
-
-    // Próxima partida com o mesmo atleta (nova rodada com novo ruído independente)
-    const baseSkill = 70;
+  react(action) {
+    const prev = this.currentScore;
+    const base = 70;
     const nextNoise = randomInt(-30, 30);
-    const nextScore = Math.max(0, Math.min(100, baseSkill + nextNoise));
+    const next = Math.max(0, Math.min(100, base + nextNoise));
 
     if (action === 'bronca') {
       this.broncaStats.total++;
-      if (nextScore > prevScore) this.broncaStats.improved++;
+      if (next > prev) this.broncaStats.improved++;
     } else if (action === 'elogio') {
       this.elogioStats.total++;
-      if (nextScore < prevScore) this.elogioStats.dropped++;
+      if (next < prev) this.elogioStats.dropped++;
     }
 
-    this.athleteHistory.unshift({
-      action,
-      prevScore,
-      nextScore,
-      diff: nextScore - prevScore
-    });
-    if (this.athleteHistory.length > 8) this.athleteHistory.pop();
+    this.history.unshift({ action, prev, next, diff: next - prev });
+    if (this.history.length > 5) this.history.pop();
 
-    this.currentAthlete = { score: nextScore, lastAction: action };
+    this.currentScore = next;
     this.updateUI();
   }
 
   render() {
-    this.container.innerHTML = `<div id="regMeanRoot"></div>`;
+    this.container.innerHTML = `<div id="regRoot"></div>`;
     this.updateUI();
   }
 
   updateUI() {
-    const root = document.getElementById('regMeanRoot');
+    const root = document.getElementById('regRoot');
     if (!root) return;
 
-    const { currentAthlete, broncaStats, elogioStats, athleteHistory } = this;
-    const broncaRate = broncaStats.total ? Math.round((broncaStats.improved / broncaStats.total) * 100) : 0;
-    const elogioRate = elogioStats.total ? Math.round((elogioStats.dropped / elogioStats.total) * 100) : 0;
+    const { currentScore, broncaStats, elogioStats, history } = this;
+    const bRate = broncaStats.total ? Math.round((broncaStats.improved / broncaStats.total) * 100) : 0;
+    const eRate = elogioStats.total ? Math.round((elogioStats.dropped / elogioStats.total) * 100) : 0;
 
     root.innerHTML = `
       <div class="metrics-row">
         <div class="metric-card">
-          <span class="metric-label">Pontuação do Atleta Hoje</span>
-          <span class="metric-value tabular-nums" style="color: ${currentAthlete.score >= 70 ? '#10b981' : '#ef4444'};">
-            ${currentAthlete.score} / 100
+          <span class="metric-label">Pontuação Atual</span>
+          <span class="metric-value tabular-nums" style="color: ${currentScore >= 70 ? '#10b981' : '#f43f5e'};">
+            ${currentScore} / 100
           </span>
-          <span class="metric-subtext">Habilidade real do atleta: 70 pts</span>
+          <span class="metric-subtext">Habilidade média real do atleta: 70</span>
         </div>
-        <div class="metric-card">
+        <div class="metric-card" style="border-color: rgba(56, 189, 248, 0.35);">
           <span class="metric-label">Após Bronca: Melhorou</span>
-          <span class="metric-value tabular-nums" style="color: var(--cat-julgamento)">${broncaRate}%</span>
-          <span class="metric-subtext">${formatNumber(broncaStats.improved)} de ${formatNumber(broncaStats.total)} vezes</span>
+          <span class="metric-value tabular-nums" style="color: var(--accent);">${bRate}%</span>
+          <span class="metric-subtext">${broncaStats.improved} de ${broncaStats.total} vezes</span>
         </div>
         <div class="metric-card">
           <span class="metric-label">Após Elogio: Piorou</span>
-          <span class="metric-value tabular-nums" style="color: #f59e0b">${elogioRate}%</span>
-          <span class="metric-subtext">${formatNumber(elogioStats.dropped)} de ${formatNumber(elogioStats.total)} vezes</span>
+          <span class="metric-value tabular-nums" style="color: var(--accent-gold);">${eRate}%</span>
+          <span class="metric-subtext">${elogioStats.dropped} de ${elogioStats.total} vezes</span>
         </div>
       </div>
 
-      <!-- Painel de Decisão do Treinador -->
-      <div style="background: var(--bg-surface-elevated); padding: 22px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: center; gap: 14px;">
-        <span style="font-size: 14px; font-weight: 600;">O atleta acabou de pontuar <strong>${currentAthlete.score}</strong>. Como você reage?</span>
-        <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
-          <button class="btn btn-danger" id="btnBronca">Dar Bronca Severa 🤬</button>
-          <button class="btn btn-outline" id="btnNeutro">Manter Silêncio 😐</button>
-          <button class="btn btn-primary" id="btnElogio">Elogiar Efusivamente 🌟</button>
+      <div style="background: var(--bg-surface); padding: 24px; border-radius: var(--radius-lg); border: 1px solid var(--border-card); display: flex; flex-direction: column; align-items: center; gap: 16px;">
+        <span style="font-size: 15px; font-weight: 700;">O atleta acabou de pontuar <strong>${currentScore}</strong>. Como você reage?</span>
+        <div class="game-controls">
+          <button class="btn btn-danger" id="btnBronca">Dar Bronca 🤬</button>
+          <button class="btn btn-outline" id="btnNeutro">Ficar em Silêncio 😐</button>
+          <button class="btn btn-primary" id="btnElogio">Elogiar Muito 🌟</button>
         </div>
       </div>
 
-      <!-- Histórico de Partidas Recentes -->
-      <div style="background: var(--bg-surface-elevated); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 10px;">
-        <span style="font-size: 13px; font-weight: 600;">Registro das Últimas Partidas e Reações:</span>
-        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px;">
-          ${athleteHistory.length === 0 ? '<span style="color: var(--text-tertiary);">Nenhuma partida registrada ainda.</span>' : ''}
-          ${athleteHistory.map(h => `
-            <div style="display: flex; justify-content: space-between; padding: 6px 12px; background: var(--bg-subtle); border-radius: var(--radius-sm);">
-              <span>Ação: <strong>${h.action}</strong> | Antes: ${h.prevScore} pts ➔ Depois: ${h.nextScore} pts</span>
-              <span class="tabular-nums" style="color: ${h.diff >= 0 ? '#10b981' : '#ef4444'}; font-weight: 600;">
-                ${h.diff >= 0 ? `+${h.diff}` : h.diff} pts
-              </span>
-            </div>
-          `).join('')}
-        </div>
+      <!-- Histórico Recente -->
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        ${history.map(h => `
+          <div style="display: flex; justify-content: space-between; padding: 10px 16px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 13px;">
+            <span>Ação: <strong>${h.action}</strong> | Antes: ${h.prev} pts ➔ Depois: ${h.next} pts</span>
+            <span class="tabular-nums" style="color: ${h.diff >= 0 ? '#10b981' : '#f43f5e'}; font-weight: 700;">
+              ${h.diff >= 0 ? `+${h.diff}` : h.diff} pts
+            </span>
+          </div>
+        `).join('')}
       </div>
-
-      ${this.renderInsights(
-        'A ilusão clássica observada por Daniel Kahneman em instrutores de voo: Quando um aluno faz uma manobra terrível e leva um grito, na próxima quase sempre melhora. Quando faz uma manobra brilhante e é elogiado, na próxima piora. O treinador conclui erroneamente: "Broncas funcionam, elogios estragam o atleta!".',
-        'O atleta não melhorou por causa do grito! Desempenhos extremos (muito acima ou muito abaixo da média) contêm alto teor de sorte/ruído momentâneo. Na rodada seguinte, a pontuação simplesmente <strong>regride em direção à média histórica</strong> por pura probabilidade!'
-      )}
     `;
 
-    root.querySelector('#btnBronca')?.addEventListener('click', () => this.applyCoachAction('bronca'));
-    root.querySelector('#btnNeutro')?.addEventListener('click', () => this.applyCoachAction('neutro'));
-    root.querySelector('#btnElogio')?.addEventListener('click', () => this.applyCoachAction('elogio'));
+    root.querySelector('#btnBronca')?.addEventListener('click', () => this.react('bronca'));
+    root.querySelector('#btnNeutro')?.addEventListener('click', () => this.react('neutro'));
+    root.querySelector('#btnElogio')?.addEventListener('click', () => this.react('elogio'));
+  }
+
+  getTheoremContent() {
+    return `
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <p><strong>A Descoberta de Francis Galton e Daniel Kahneman:</strong></p>
+        <p>Instrutores de voo e técnicos de futebol costumam acreditar que broncas funcionam e elogios atrapalham o rendimento. Essa conclusão é uma falácia estatística.</p>
+        <p>Qualquer desempenho extremo (excepcionalmente brilhante ou excepcionalmente ruim) é fruto de <strong>habilidade + ruído aleatório temporário</strong>. Na rodada seguinte, a sorte temporária desaparece e o desempenho simplesmente <em>regride em direção à média histórica</em> do indivíduo por pura lei da probabilidade!</p>
+      </div>
+    `;
   }
 }

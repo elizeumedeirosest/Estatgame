@@ -1,6 +1,6 @@
-/* Jogo: Problema de Monty Hall - Foco em Gameplay & Decisão */
+/* Jogo: Problema de Monty Hall - Portas com CSS 3D e Animação Real */
 import { BaseGame } from '../../core/base-game.js';
-import { randomInt, formatPercent, formatNumber } from '../../core/math-utils.js';
+import { randomInt, formatPercent } from '../../core/math-utils.js';
 
 export class MontyHallGame extends BaseGame {
   constructor() {
@@ -8,20 +8,19 @@ export class MontyHallGame extends BaseGame {
       id: 'monty-hall',
       title: 'Problema de Monty Hall',
       category: 'ilusoes',
-      subtitle: 'O apresentador revelou uma cabra em uma das portas restantes. Você troca ou mantém?'
+      subtitle: 'Trocar ou manter? A intuição engana.'
     });
 
     this.state = {
       carDoor: null,
       selectedDoor: null,
       revealedDoor: null,
-      gameOver: false,
+      finalDoor: null,
+      phase: 'choose',  /* 'choose' | 'decide' | 'result' */
       result: null,
       stats: {
-        stayWins: 0,
-        stayTotal: 0,
-        switchWins: 0,
-        switchTotal: 0
+        stayWins: 0, stayTotal: 0,
+        switchWins: 0, switchTotal: 0
       }
     };
   }
@@ -32,32 +31,42 @@ export class MontyHallGame extends BaseGame {
   }
 
   startNewRound() {
-    this.state.carDoor = randomInt(1, 3);
+    this.state.carDoor    = randomInt(1, 3);
     this.state.selectedDoor = null;
     this.state.revealedDoor = null;
-    this.state.gameOver = false;
-    this.state.result = null;
+    this.state.finalDoor  = null;
+    this.state.phase      = 'choose';
+    this.state.result     = null;
     this.updateUI();
   }
 
+  /* Fase 1: jogador escolhe uma porta */
   selectDoor(doorNumber) {
-    if (this.state.selectedDoor !== null || this.state.gameOver) return;
+    if (this.state.phase !== 'choose') return;
 
     this.state.selectedDoor = doorNumber;
-    const goatDoors = [1, 2, 3].filter(d => d !== doorNumber && d !== this.state.carDoor);
+
+    /* Apresentador revela UMA porta com cabra (não a escolhida, não o carro) */
+    const goatDoors = [1, 2, 3].filter(d =>
+      d !== doorNumber && d !== this.state.carDoor
+    );
     this.state.revealedDoor = goatDoors[Math.floor(Math.random() * goatDoors.length)];
+
+    this.state.phase = 'decide';
     this.updateUI();
   }
 
-  finishRound(switchChoice) {
-    if (this.state.gameOver || this.state.selectedDoor === null) return;
+  /* Fase 2: jogador decide trocar ou manter */
+  decide(switchChoice) {
+    if (this.state.phase !== 'decide') return;
 
-    const finalDoor = switchChoice 
-      ? [1, 3, 2].find(d => d !== this.state.selectedDoor && d !== this.state.revealedDoor)
+    const finalDoor = switchChoice
+      ? [1, 2, 3].find(d => d !== this.state.selectedDoor && d !== this.state.revealedDoor)
       : this.state.selectedDoor;
 
     const won = finalDoor === this.state.carDoor;
-    this.state.gameOver = true;
+    this.state.finalDoor = finalDoor;
+    this.state.phase  = 'result';
     this.state.result = { won, finalDoor, switchChoice };
 
     if (switchChoice) {
@@ -80,89 +89,197 @@ export class MontyHallGame extends BaseGame {
     const root = document.getElementById('montyHallRoot');
     if (!root) return;
 
-    const { selectedDoor, revealedDoor, carDoor, gameOver, stats } = this.state;
-    const stayRate = stats.stayTotal ? formatPercent(stats.stayWins / stats.stayTotal) : '0%';
-    const switchRate = stats.switchTotal ? formatPercent(stats.switchWins / stats.switchTotal) : '0%';
+    const { selectedDoor, revealedDoor, carDoor, phase, result, stats, finalDoor } = this.state;
+    const stayRate   = stats.stayTotal   ? formatPercent(stats.stayWins   / stats.stayTotal)   : '—';
+    const switchRate = stats.switchTotal ? formatPercent(stats.switchWins / stats.switchTotal) : '—';
+
+    /* Monta o HTML das três portas */
+    const doorsHtml = [1, 2, 3].map(door => {
+      let extraClass = '';
+      let icon        = '';
+      let statusLabel = `Porta 0${door}`;
+      let hasBubble   = false;
+      let clickable   = false;
+
+      if (phase === 'choose') {
+        /* Todas fechadas, todas clicáveis */
+        icon = this._doorSvg();
+        clickable = true;
+      }
+
+      if (phase === 'decide') {
+        if (door === revealedDoor) {
+          /* Porta revelada pelo apresentador: aberta com cabra */
+          extraClass = 'mh-opened';
+          icon       = this._goatSvg();
+          hasBubble  = true;
+          statusLabel = 'Cabra!';
+        } else if (door === selectedDoor) {
+          /* Porta escolhida: destacada, fechada */
+          extraClass  = 'mh-selected';
+          icon        = this._doorSvg();
+          statusLabel = 'Sua escolha';
+        } else {
+          /* Porta restante: fechada, não clicável */
+          icon = this._doorSvg();
+        }
+      }
+
+      if (phase === 'result') {
+        extraClass = 'mh-opened';
+        if (door === finalDoor && door === carDoor) {
+          icon = this._carSvg();
+          extraClass += ' mh-win';
+          statusLabel = 'Você ganhou!';
+        } else if (door === carDoor) {
+          icon = this._carSvg();
+          statusLabel = 'O carro!';
+        } else {
+          icon = this._goatSvg();
+          hasBubble = true;
+          statusLabel = 'Cabra';
+        }
+      }
+
+      return `
+        <div class="mh-door ${extraClass}" data-door="${door}" ${clickable ? 'role="button" tabindex="0"' : ''}>
+          <span class="mh-door-num">0${door}</span>
+          <div class="mh-door-icon">
+            ${hasBubble ? '<div class="mh-bubble">BÉÉÉÉ!</div>' : ''}
+            ${icon}
+          </div>
+          <span class="mh-door-label">${statusLabel}</span>
+        </div>
+      `;
+    }).join('');
+
+    /* Controles por fase */
+    let controlsHtml = '';
+
+    if (phase === 'choose') {
+      controlsHtml = `<p class="mh-hint">Clique em uma porta para começar.</p>`;
+    }
+
+    if (phase === 'decide') {
+      controlsHtml = `
+        <p class="mh-hint">O apresentador abriu uma porta com cabra. O que você faz?</p>
+        <div class="mh-decide-btns">
+          <button class="mh-btn mh-btn-stay"   id="mhBtnStay">Manter Porta 0${selectedDoor}</button>
+          <button class="mh-btn mh-btn-switch"  id="mhBtnSwitch">Trocar de Porta →</button>
+        </div>
+      `;
+    }
+
+    if (phase === 'result') {
+      const won = result?.won;
+      controlsHtml = `
+        <div class="mh-result ${won ? 'mh-result-win' : 'mh-result-lose'}">
+          <span class="mh-result-emoji">${won ? '🎉' : '🐐'}</span>
+          <span class="mh-result-text">${won ? 'Parabéns! Você ganhou o carro!' : 'Ops! Era a cabra.'}</span>
+        </div>
+        <button class="mh-btn mh-btn-next" id="mhBtnNext">Jogar novamente</button>
+      `;
+    }
 
     root.innerHTML = `
-      <!-- Métricas Claras do Jogador -->
-      <div class="metrics-row">
-        <div class="metric-card">
-          <span class="metric-label">Taxa ao Manter Porta</span>
-          <span class="metric-value tabular-nums">${stayRate}</span>
-          <span class="metric-subtext">${stats.stayWins} vitórias em ${stats.stayTotal} tentativas</span>
+      <!-- Métricas -->
+      <div class="mh-metrics">
+        <div class="mh-metric">
+          <span class="mh-metric-label">Mantendo</span>
+          <span class="mh-metric-value">${stayRate}</span>
+          <span class="mh-metric-sub">${stats.stayWins}/${stats.stayTotal}</span>
         </div>
-        <div class="metric-card" style="border-color: rgba(245, 158, 11, 0.3);">
-          <span class="metric-label">Taxa ao Trocar Porta</span>
-          <span class="metric-value tabular-nums" style="color: var(--accent-gold);">${switchRate}</span>
-          <span class="metric-subtext">${stats.switchWins} vitórias em ${stats.switchTotal} tentativas</span>
+        <div class="mh-metric mh-metric-accent">
+          <span class="mh-metric-label">Trocando</span>
+          <span class="mh-metric-value">${switchRate}</span>
+          <span class="mh-metric-sub">${stats.switchWins}/${stats.switchTotal}</span>
         </div>
       </div>
 
-      <!-- As 3 Portas de TV -->
-      <div class="doors-arena">
-        ${[1, 2, 3].map(door => {
-          let cardClass = '';
-          let icon = '🚪';
-          let statusText = 'Escolher';
+      <!-- Palco das Portas -->
+      <div class="mh-stage">${doorsHtml}</div>
 
-          if (selectedDoor === door) {
-            cardClass = 'selected';
-            statusText = 'Sua Escolha';
-          }
-          if (revealedDoor === door) {
-            cardClass = 'opened locked';
-            icon = '🐐';
-            statusText = 'Cabra Revelada!';
-          }
-          if (gameOver) {
-            cardClass = 'opened locked';
-            icon = door === carDoor ? '🏎️' : '🐐';
-            statusText = door === carDoor ? 'Carro Vencedor!' : 'Cabra';
-          }
-
-          return `
-            <div class="door-card ${cardClass}" data-door="${door}">
-              <span class="door-tag">Porta 0${door}</span>
-              <span class="door-visual">${icon}</span>
-              <span class="door-status-pill">${statusText}</span>
-            </div>
-          `;
-        }).join('')}
-      </div>
-
-      <!-- Controles de Ação do Jogador -->
-      <div class="game-controls">
-        ${selectedDoor && !gameOver ? `
-          <button class="btn btn-outline" id="btnStay">Manter Porta 0${selectedDoor}</button>
-          <button class="btn btn-gold" id="btnSwitch">Trocar para a Outra Porta &rarr;</button>
-        ` : gameOver ? `
-          <button class="btn btn-primary" id="btnNextRound">Jogar Próxima Rodada</button>
-        ` : `
-          <p style="color: var(--text-muted); font-size: 14px;">Clique em uma das portas acima para fazer sua escolha inicial.</p>
-        `}
-      </div>
+      <!-- Controles -->
+      <div class="mh-controls">${controlsHtml}</div>
     `;
 
-    root.querySelectorAll('.door-card:not(.locked)').forEach(el => {
-      el.addEventListener('click', () => {
-        const d = parseInt(el.getAttribute('data-door'), 10);
-        this.selectDoor(d);
+    /* Eventos */
+    if (phase === 'choose') {
+      root.querySelectorAll('.mh-door[role="button"]').forEach(el => {
+        el.addEventListener('click', () => this.selectDoor(parseInt(el.dataset.door, 10)));
+        el.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') this.selectDoor(parseInt(el.dataset.door, 10));
+        });
       });
-    });
+    }
 
-    root.querySelector('#btnStay')?.addEventListener('click', () => this.finishRound(false));
-    root.querySelector('#btnSwitch')?.addEventListener('click', () => this.finishRound(true));
-    root.querySelector('#btnNextRound')?.addEventListener('click', () => this.startNewRound());
+    root.querySelector('#mhBtnStay')?.addEventListener('click', () => this.decide(false));
+    root.querySelector('#mhBtnSwitch')?.addEventListener('click', () => this.decide(true));
+    root.querySelector('#mhBtnNext')?.addEventListener('click', () => this.startNewRound());
+  }
+
+  /* SVGs internos para evitar emoji */
+  _doorSvg() {
+    return `<svg viewBox="0 0 48 72" width="52" height="78" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="44" height="68" rx="4" fill="#1a1f35" stroke="rgba(99,102,241,0.4)" stroke-width="2"/>
+      <rect x="8" y="10" width="14" height="20" rx="2" fill="rgba(99,102,241,0.08)" stroke="rgba(99,102,241,0.2)" stroke-width="1"/>
+      <rect x="26" y="10" width="14" height="20" rx="2" fill="rgba(99,102,241,0.08)" stroke="rgba(99,102,241,0.2)" stroke-width="1"/>
+      <rect x="8" y="38" width="32" height="24" rx="2" fill="rgba(99,102,241,0.08)" stroke="rgba(99,102,241,0.2)" stroke-width="1"/>
+      <circle cx="30" cy="38" r="2.5" fill="rgba(99,102,241,0.6)"/>
+    </svg>`;
+  }
+
+  _goatSvg() {
+    return `<svg viewBox="0 0 64 64" width="58" height="58" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Corpo -->
+      <ellipse cx="32" cy="40" rx="18" ry="14" fill="#374151"/>
+      <!-- Cabeça -->
+      <ellipse cx="44" cy="26" rx="12" ry="10" fill="#4b5563"/>
+      <!-- Olho -->
+      <circle cx="49" cy="24" r="2" fill="#f9fafb"/>
+      <circle cx="49.8" cy="24" r="1" fill="#111827"/>
+      <!-- Orelha -->
+      <ellipse cx="40" cy="17" rx="4" ry="2.5" fill="#6b7280" transform="rotate(-20 40 17)"/>
+      <!-- Chifrinhos -->
+      <path d="M42 18 Q40 12 38 10" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M46 17 Q46 11 48 9" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- Pernas -->
+      <rect x="20" y="52" width="6" height="10" rx="3" fill="#374151"/>
+      <rect x="30" y="54" width="6" height="8" rx="3" fill="#374151"/>
+      <rect x="40" y="52" width="6" height="10" rx="3" fill="#374151"/>
+      <!-- Rabinho -->
+      <ellipse cx="14" cy="36" rx="5" ry="3" fill="#6b7280" transform="rotate(30 14 36)"/>
+    </svg>`;
+  }
+
+  _carSvg() {
+    return `<svg viewBox="0 0 72 48" width="68" height="46" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Carroceria -->
+      <rect x="4" y="22" width="64" height="20" rx="6" fill="#1e3a5f"/>
+      <!-- Teto -->
+      <path d="M18 22 Q22 10 32 10 L44 10 Q52 10 56 22 Z" fill="#1e40af"/>
+      <!-- Janelas -->
+      <path d="M22 22 Q24 14 30 14 L38 14 Q44 14 46 22 Z" fill="#93c5fd" opacity="0.5"/>
+      <!-- Rodas -->
+      <circle cx="18" cy="40" r="8" fill="#111827"/>
+      <circle cx="18" cy="40" r="5" fill="#374151"/>
+      <circle cx="54" cy="40" r="8" fill="#111827"/>
+      <circle cx="54" cy="40" r="5" fill="#374151"/>
+      <!-- Faróis -->
+      <ellipse cx="66" cy="28" rx="4" ry="3" fill="#fbbf24" opacity="0.9"/>
+      <ellipse cx="6"  cy="28" rx="4" ry="3" fill="#fbbf24" opacity="0.3"/>
+      <!-- Detalhe lateral -->
+      <path d="M4 32 L68 32" stroke="rgba(99,102,241,0.3)" stroke-width="1"/>
+    </svg>`;
   }
 
   getTheoremContent() {
     return `
       <div style="display: flex; flex-direction: column; gap: 12px;">
-        <p><strong>Teorema da Probabilidade Condicional & Regra de Bayes:</strong></p>
-        <p>No início, ao escolher uma porta entre 3, a probabilidade de acertar o carro é de exatamente <strong>1/3 (33,3%)</strong>, enquanto as outras duas portas acumulam <strong>2/3 (66,7%)</strong> de chance.</p>
-        <p>O apresentador não abre uma porta qualquer: ele <em>obrigatoriamente</em> sabe onde está o carro e abre uma porta com cabra entre as duas que sobraram. Ao fazer isso, toda a probabilidade original de 2/3 é canalizada diretamente para a porta restante!</p>
-        <p>Portanto, trocar de porta <strong>dobra suas chances de vitória</strong> de 1/3 para 2/3.</p>
+        <p><strong>Probabilidade Condicional & Regra de Bayes:</strong></p>
+        <p>Ao escolher uma porta entre 3, sua chance inicial de acertar é <strong>1/3 (33%)</strong>. As duas portas restantes somadas têm <strong>2/3 (67%)</strong>.</p>
+        <p>O apresentador <em>nunca</em> abre o carro — ele obrigatoriamente descarta uma cabra entre as portas não escolhidas. Com isso, toda a probabilidade de 2/3 das portas não escolhidas se <em>concentra</em> na única porta restante.</p>
+        <p>Resultado: <strong>trocar sempre vence em 2/3 dos casos</strong>. Manter só vence em 1/3.</p>
       </div>
     `;
   }

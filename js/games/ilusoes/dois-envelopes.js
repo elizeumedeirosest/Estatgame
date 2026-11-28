@@ -66,7 +66,7 @@ export class TwoEnvelopesGame extends BaseGame {
           <span class="metric-value tabular-nums">R$ ${formatNumber(avgStay)}</span>
           <span class="metric-subtext">Total acumulado: R$ ${formatNumber(stats.stayGain)}</span>
         </div>
-        <div class="metric-card" style="border-color: rgba(0, 240, 255, 0.35);">
+        <div class="metric-card" style="border-color: var(--border-card);">
           <span class="metric-label">Média ao Trocar</span>
           <span class="metric-value tabular-nums" style="color: var(--accent);">R$ ${formatNumber(avgSwitch)}</span>
           <span class="metric-subtext">Total acumulado: R$ ${formatNumber(stats.switchGain)}</span>

@@ -72,7 +72,7 @@ export class RegressionToMeanGame extends BaseGame {
           </span>
           <span class="metric-subtext">Habilidade média real do atleta: 70</span>
         </div>
-        <div class="metric-card" style="border-color: rgba(56, 189, 248, 0.35);">
+        <div class="metric-card" style="border-color: var(--border-card);">
           <span class="metric-label">Após Bronca: Melhorou</span>
           <span class="metric-value tabular-nums" style="color: var(--accent);">${bRate}%</span>
           <span class="metric-subtext">${broncaStats.improved} de ${broncaStats.total} vezes</span>

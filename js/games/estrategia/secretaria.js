@@ -96,7 +96,7 @@ export class SecretaryProblemGame extends BaseGame {
 
         ${gameOver ? `
           <div style="padding: 12px 24px; border-radius: var(--radius-md); font-size: 15px; font-weight: 800; background: ${chosen === bestOverall ? 'rgba(16, 185, 129, 0.15); color: #86efac; border: 1px solid #10b981;' : 'rgba(244, 63, 94, 0.15); color: #fca5a5; border: 1px solid #f43f5e;'};">
-            ${chosen === bestOverall ? '🎉 INCRÍVEL! Você contratou o MELHOR candidato de todos!' : `Você contratou nota ${chosen}, mas o melhor de todos era nota ${bestOverall}.`}
+            ${chosen === bestOverall ? 'INCRÍVEL! Você contratou o MELHOR candidato de todos!' : `Você contratou nota ${chosen}, mas o melhor de todos era nota ${bestOverall}.`}
           </div>
         ` : `
           <div class="game-controls">

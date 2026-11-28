@@ -49,7 +49,7 @@ export class MedicalTestGame extends BaseGame {
           <span class="metric-value tabular-nums">99.0%</span>
           <span class="metric-subtext">Taxa de sensibilidade técnica</span>
         </div>
-        <div class="metric-card" style="border-color: rgba(56, 189, 248, 0.4);">
+        <div class="metric-card" style="border-color: var(--border-card);">
           <span class="metric-label">Chance Real se Testou Positivo</span>
           <span class="metric-value tabular-nums" style="color: var(--accent);">${formatPercent(realProb, 1)}</span>
           <span class="metric-subtext">P(Doente | Positivo)</span>

@@ -1,4 +1,4 @@
-/* Jogo: Problema de Monty Hall - Palco Game Show 3D e Celebração Central */
+/* Jogo: Problema de Monty Hall - Portas Maiores, Foco Central com Blur e Cabra Pixel Art */
 import { BaseGame } from '../../core/base-game.js';
 import { randomInt, formatPercent } from '../../core/math-utils.js';
 
@@ -8,16 +8,15 @@ export class MontyHallGame extends BaseGame {
       id: 'monty-hall',
       title: 'Problema de Monty Hall',
       category: 'ilusoes',
-      subtitle: 'Trocar ou manter? A intuição engana.'
+      subtitle: 'Escolha uma porta. O apresentador descarta uma cabra. Você abre sua porta ou troca?'
     });
 
-    this.revealTimer = null;
     this.state = {
       carDoor: null,
       selectedDoor: null,
       revealedDoor: null,
       finalDoor: null,
-      phase: 'choose', /* 'choose' | 'revealing' | 'decide' | 'result' */
+      phase: 'choose', /* 'choose' | 'decide' | 'result' */
       result: null,
       stats: {
         stayWins: 0, stayTotal: 0,
@@ -31,19 +30,7 @@ export class MontyHallGame extends BaseGame {
     this.startNewRound();
   }
 
-  destroy() {
-    if (this.revealTimer) {
-      clearTimeout(this.revealTimer);
-      this.revealTimer = null;
-    }
-    super.destroy();
-  }
-
   startNewRound() {
-    if (this.revealTimer) {
-      clearTimeout(this.revealTimer);
-      this.revealTimer = null;
-    }
     this.state.carDoor = randomInt(1, 3);
     this.state.selectedDoor = null;
     this.state.revealedDoor = null;
@@ -53,26 +40,18 @@ export class MontyHallGame extends BaseGame {
     this.updateUI();
   }
 
-  /* Fase 1: jogador escolhe uma porta; apresentador abre uma cabra apos pausa dramatica */
+  /* Fase 1: clicar na porta expande ela no centro com blur no fundo */
   selectDoor(doorNumber) {
     if (this.state.phase !== 'choose') return;
 
     this.state.selectedDoor = doorNumber;
-    this.state.phase = 'revealing';
-    this.updateUI();
-
     const goatDoors = [1, 2, 3].filter(d => d !== doorNumber && d !== this.state.carDoor);
-    const chosenGoatDoor = goatDoors[Math.floor(Math.random() * goatDoors.length)];
-
-    this.revealTimer = setTimeout(() => {
-      this.revealTimer = null;
-      this.state.revealedDoor = chosenGoatDoor;
-      this.state.phase = 'decide';
-      this.updateUI();
-    }, 450);
+    this.state.revealedDoor = goatDoors[Math.floor(Math.random() * goatDoors.length)];
+    this.state.phase = 'decide';
+    this.updateUI();
   }
 
-  /* Fase 2: jogador decide manter ou trocar */
+  /* Fase 2: abrir a porta escolhida ou trocar para a outra porta fechada */
   decide(switchChoice) {
     if (this.state.phase !== 'decide') return;
 
@@ -108,33 +87,26 @@ export class MontyHallGame extends BaseGame {
     const { selectedDoor, revealedDoor, carDoor, phase, result, stats, finalDoor } = this.state;
     const stayRate = stats.stayTotal ? formatPercent(stats.stayWins / stats.stayTotal) : '—';
     const switchRate = stats.switchTotal ? formatPercent(stats.switchWins / stats.switchTotal) : '—';
+    const otherClosedDoor = selectedDoor && revealedDoor
+      ? [1, 2, 3].find(d => d !== selectedDoor && d !== revealedDoor)
+      : null;
 
     const doorsHtml = [1, 2, 3].map(door => {
       let extraClass = '';
       let insideIcon = '';
       let statusLabel = `Porta 0${door}`;
-      let hasBubble = false;
       let clickable = false;
 
       if (phase === 'choose') {
         clickable = true;
-      } else if (phase === 'revealing') {
-        if (door === selectedDoor) {
-          extraClass = 'mh-selected';
-          statusLabel = 'Sua Escolha';
-        }
       } else if (phase === 'decide') {
         if (door === revealedDoor) {
           extraClass = 'mh-opened';
-          insideIcon = this._goatSvg();
-          hasBubble = true;
+          insideIcon = this._pixelGoatSvg();
           statusLabel = 'Cabra';
         } else if (door === selectedDoor) {
           extraClass = 'mh-selected';
           statusLabel = 'Sua Escolha';
-        } else {
-          extraClass = 'mh-mystery';
-          statusLabel = 'Fechada';
         }
       } else if (phase === 'result') {
         extraClass = 'mh-opened';
@@ -147,8 +119,7 @@ export class MontyHallGame extends BaseGame {
             statusLabel = 'O Carro';
           }
         } else {
-          insideIcon = this._goatSvg();
-          hasBubble = true;
+          insideIcon = this._pixelGoatSvg();
           statusLabel = door === finalDoor ? 'Sua Escolha' : 'Cabra';
         }
       }
@@ -158,7 +129,6 @@ export class MontyHallGame extends BaseGame {
           <span class="mh-door-num">0${door}</span>
           <div class="mh-door-frame">
             <div class="mh-door-interior">
-              ${hasBubble ? '<div class="mh-bubble">BÉÉÉÉ!</div>' : ''}
               ${insideIcon}
             </div>
             <div class="mh-door-leaf">
@@ -172,37 +142,48 @@ export class MontyHallGame extends BaseGame {
       `;
     }).join('');
 
-    let controlsHtml = '';
-    if (phase === 'choose') {
-      controlsHtml = `<p class="mh-hint">Etapa 1 de 2 — Escolha uma das três portas fechadas.</p>`;
-    } else if (phase === 'revealing') {
-      controlsHtml = `<p class="mh-hint mh-hint-active">Você escolheu a Porta 0${selectedDoor}. O apresentador está abrindo uma cabra...</p>`;
-    } else if (phase === 'decide') {
-      controlsHtml = `
-        <p class="mh-hint mh-hint-active">Etapa 2 de 2 — O apresentador revelou uma cabra na Porta 0${revealedDoor}. Você mantém ou troca?</p>
-        <div class="mh-decide-btns">
-          <button class="mh-btn mh-btn-stay" id="mhBtnStay">Manter Porta 0${selectedDoor}</button>
-          <button class="mh-btn mh-btn-switch" id="mhBtnSwitch">Trocar de Porta &rarr;</button>
+    /* Overlay de foco central com blur ao clicar em uma porta */
+    const focusOverlayHtml = phase === 'decide' ? `
+      <div class="mh-focus-backdrop">
+        <div class="mh-focus-modal">
+          <div class="mh-focus-door-wrap">
+            <span class="mh-door-num" style="font-size: 14px;">PORTA 0${selectedDoor}</span>
+            <div class="mh-door-frame mh-door-frame-lg">
+              <div class="mh-door-leaf">
+                <div class="mh-door-panel-top"></div>
+                <div class="mh-door-panel-bottom"></div>
+                <div class="mh-door-knob"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="mh-focus-info">
+            O apresentador descartou a <strong>Porta 0${revealedDoor}</strong> (Cabra).<br>
+            Deseja abrir a <strong>Porta 0${selectedDoor}</strong> ou trocar pela <strong>Porta 0${otherClosedDoor}</strong>?
+          </p>
+
+          <div class="mh-decide-btns">
+            <button class="mh-btn mh-btn-stay" id="mhBtnStay">Abrir Porta 0${selectedDoor}</button>
+            <button class="mh-btn mh-btn-switch" id="mhBtnSwitch">Trocar para Porta 0${otherClosedDoor} &rarr;</button>
+          </div>
         </div>
-      `;
-    }
+      </div>
+    ` : '';
 
     /* Banner grande e centralizado de resultado (sem emoji generico) */
     const won = result?.won;
-    const celebrationHtml = phase === 'result' ? `
-      <div class="mh-celebration-overlay">
-        <div class="mh-celebration-card ${won ? 'is-win' : 'is-lose'}">
-          <div class="mh-celebration-badge">
-            ${won ? this._trophySvg() : this._goatSvg()}
-          </div>
-          <h2 class="mh-celebration-heading">${won ? 'PARABÉNS!' : 'OPS! CABRA!'}</h2>
-          <p class="mh-celebration-sub">
-            ${won
-              ? 'Você conquistou o carro esportivo!'
-              : `O carro estava na Porta 0${carDoor}.`}
-          </p>
-          <button class="mh-btn mh-btn-next" id="mhBtnNext">Jogar Novamente</button>
+    const resultBannerHtml = phase === 'result' ? `
+      <div class="mh-celebration-banner ${won ? 'is-win' : 'is-lose'}">
+        <div class="mh-celebration-badge">
+          ${won ? this._trophySvg() : this._pixelGoatSvg()}
         </div>
+        <h2 class="mh-celebration-heading">${won ? 'PARABÉNS!' : 'OPS! ERA A CABRA!'}</h2>
+        <p class="mh-celebration-sub">
+          ${won
+            ? 'Você ganhou o carro esportivo!'
+            : `O carro estava na Porta 0${carDoor}.`}
+        </p>
+        <button class="mh-btn mh-btn-next" id="mhBtnNext">Jogar Novamente</button>
       </div>
     ` : '';
 
@@ -220,12 +201,16 @@ export class MontyHallGame extends BaseGame {
         </div>
       </div>
 
+      ${resultBannerHtml}
+
       <div class="mh-stage-wrapper">
-        <div class="mh-stage">${doorsHtml}</div>
-        ${celebrationHtml}
+        <div class="mh-stage ${phase === 'decide' ? 'is-blurred' : ''}">${doorsHtml}</div>
+        ${focusOverlayHtml}
       </div>
 
-      <div class="mh-controls">${controlsHtml}</div>
+      <div class="mh-controls">
+        ${phase === 'choose' ? `<p class="mh-hint">Clique em uma porta para ampliar e decidir.</p>` : ''}
+      </div>
     `;
 
     if (phase === 'choose') {
@@ -245,8 +230,40 @@ export class MontyHallGame extends BaseGame {
     root.querySelector('#mhBtnNext')?.addEventListener('click', () => this.startNewRound());
   }
 
+  /* Cabra desenhada em Pixel Art SVG (sem balao e sem emoji) */
+  _pixelGoatSvg() {
+    return `<svg viewBox="0 0 16 16" width="112" height="112" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+      <!-- Chifres -->
+      <rect x="9" y="1" width="1" height="2" fill="#d97706"/>
+      <rect x="10" y="2" width="1" height="1" fill="#f59e0b"/>
+      <rect x="12" y="1" width="1" height="2" fill="#d97706"/>
+      <rect x="11" y="2" width="1" height="1" fill="#f59e0b"/>
+      <!-- Orelha -->
+      <rect x="8" y="3" width="1" height="2" fill="#94a3b8"/>
+      <!-- Cabeca e Focinho -->
+      <rect x="9" y="3" width="4" height="4" fill="#e2e8f0"/>
+      <rect x="13" y="4" width="2" height="3" fill="#cbd5e1"/>
+      <!-- Olho -->
+      <rect x="11" y="4" width="1" height="1" fill="#0f172a"/>
+      <!-- Nariz e Barbicha -->
+      <rect x="14" y="5" width="1" height="1" fill="#f43f5e"/>
+      <rect x="12" y="7" width="1" height="2" fill="#94a3b8"/>
+      <!-- Pescoço e Corpo -->
+      <rect x="8" y="6" width="3" height="3" fill="#cbd5e1"/>
+      <rect x="3" y="7" width="7" height="5" fill="#e2e8f0"/>
+      <rect x="4" y="8" width="5" height="3" fill="#f8fafc"/>
+      <!-- Rabinho -->
+      <rect x="2" y="6" width="1" height="2" fill="#cbd5e1"/>
+      <!-- Pernas e Cascos -->
+      <rect x="3" y="12" width="2" height="2" fill="#94a3b8"/>
+      <rect x="3" y="14" width="2" height="1" fill="#334155"/>
+      <rect x="8" y="12" width="2" height="2" fill="#94a3b8"/>
+      <rect x="8" y="14" width="2" height="1" fill="#334155"/>
+    </svg>`;
+  }
+
   _trophySvg() {
-    return `<svg viewBox="0 0 64 64" width="60" height="60" fill="none" xmlns="http://www.w3.org/2000/svg">
+    return `<svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M18 12H46V26C46 33.732 39.732 40 32 40C24.268 40 18 33.732 18 26V12Z" fill="url(#trophyGrad)" stroke="#fde68a" stroke-width="2"/>
       <path d="M18 16H10C10 24 13 28 18 28" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
       <path d="M46 16H54C54 24 51 28 46 28" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
@@ -261,33 +278,17 @@ export class MontyHallGame extends BaseGame {
     </svg>`;
   }
 
-  _goatSvg() {
-    return `<svg viewBox="0 0 64 64" width="62" height="62" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="30" cy="40" rx="17" ry="13" fill="#475569"/>
-      <ellipse cx="44" cy="25" rx="11" ry="9" fill="#64748b"/>
-      <circle cx="48" cy="23" r="2.2" fill="#f8fafc"/>
-      <circle cx="48.7" cy="23" r="1" fill="#0f172a"/>
-      <ellipse cx="39" cy="17" rx="4" ry="2.2" fill="#94a3b8" transform="rotate(-22 39 17)"/>
-      <path d="M41 17 Q39 11 36 9" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
-      <path d="M46 16 Q47 10 50 8" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
-      <rect x="19" y="50" width="5" height="10" rx="2.5" fill="#475569"/>
-      <rect x="28" y="52" width="5" height="8" rx="2.5" fill="#475569"/>
-      <rect x="38" y="50" width="5" height="10" rx="2.5" fill="#475569"/>
-      <ellipse cx="13" cy="35" rx="4.5" ry="2.5" fill="#94a3b8" transform="rotate(28 13 35)"/>
-    </svg>`;
-  }
-
   _carSvg() {
-    return `<svg viewBox="0 0 80 48" width="76" height="46" fill="none" xmlns="http://www.w3.org/2000/svg">
+    return `<svg viewBox="0 0 80 48" width="128" height="76" fill="none" xmlns="http://www.w3.org/2000/svg">
       <rect x="6" y="22" width="68" height="18" rx="6" fill="#dc2626"/>
       <path d="M18 22 Q24 9 35 9 L49 9 Q58 9 62 22 Z" fill="#ef4444"/>
-      <path d="M23 21 Q26 13 34 13 L46 13 Q52 13 54 21 Z" fill="#bae6fd" opacity="0.75"/>
+      <path d="M23 21 Q26 13 34 13 L46 13 Q52 13 54 21 Z" fill="#bae6fd" opacity="0.8"/>
       <circle cx="21" cy="40" r="7.5" fill="#0f172a"/>
       <circle cx="21" cy="40" r="3.5" fill="#94a3b8"/>
       <circle cx="59" cy="40" r="7.5" fill="#0f172a"/>
       <circle cx="59" cy="40" r="3.5" fill="#94a3b8"/>
       <ellipse cx="72" cy="28" rx="3.5" ry="2.5" fill="#fde047"/>
-      <path d="M8 31 L72 31" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+      <path d="M8 31 L72 31" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
     </svg>`;
   }
 

@@ -34,6 +34,7 @@ class AppController {
 
       gameView: document.getElementById('gameView'),
       btnBackToCategory: document.getElementById('btnBackToCategory'),
+      btnGameHelp: document.getElementById('btnGameHelp'),
       gameBackCategoryLabel: document.getElementById('gameBackCategoryLabel'),
       gameActiveTitle: document.getElementById('gameActiveTitle'),
       gamePlayfield: document.getElementById('gamePlayfield'),
@@ -158,6 +159,24 @@ class AppController {
     this.elements.helpModalOverlay.classList.add('open');
   }
 
+  openGameHelpModal() {
+    const gameMeta = GAMES.find(g => g.id === this.currentGameId);
+    const cat = CATEGORIES[this.currentCategory];
+    if (!gameMeta) return;
+
+    this.elements.helpModalTitle.textContent = `${gameMeta.title}`;
+    const subtitle = this.currentGameInstance?.subtitle || gameMeta.description;
+    this.elements.helpModalBody.innerHTML = `
+      <p style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: ${cat?.color || 'var(--accent)'}; font-weight: 700; margin-bottom: 10px;">
+        Categoria: ${cat?.name || ''}
+      </p>
+      <p style="margin-bottom: 12px;">${subtitle}</p>
+      <p style="color: var(--text-muted); font-size: 13px;">Explore a simulação abaixo e confira a seção <strong>A Solução Matemática &amp; Teorema</strong> ao final da página.</p>
+    `;
+
+    this.elements.helpModalOverlay.classList.add('open');
+  }
+
   closeHelpModal() {
     this.elements.helpModalOverlay.classList.remove('open');
   }
@@ -168,6 +187,7 @@ class AppController {
     this.elements.drawerOverlay.addEventListener('click', () => this.closeDrawer());
 
     this.elements.btnCategoryHelp?.addEventListener('click', () => this.openHelpModal());
+    this.elements.btnGameHelp?.addEventListener('click', () => this.openGameHelpModal());
     this.elements.btnHelpModalClose?.addEventListener('click', () => this.closeHelpModal());
     this.elements.helpModalOverlay?.addEventListener('click', (e) => {
       if (e.target === this.elements.helpModalOverlay) this.closeHelpModal();
@@ -239,6 +259,7 @@ class AppController {
     }
 
     this.destroyActiveGame();
+    document.body.removeAttribute('data-game-theme');
     this.currentCategory = categoryKey;
     this.currentGameId = null;
 
@@ -286,6 +307,7 @@ class AppController {
     }
 
     this.destroyActiveGame();
+    document.body.removeAttribute('data-game-theme');
     this.currentCategory = categoryKey;
     this.currentGameId = gameId;
 
@@ -297,6 +319,7 @@ class AppController {
     this.elements.gameBackCategoryLabel.textContent = `Voltar para ${cat?.name || 'Jogos'}`;
     this.elements.gameActiveTitle.textContent = gameMeta.title;
     this.elements.gamePlayfield.setAttribute('data-game-theme', gameId);
+    document.body.setAttribute('data-game-theme', gameId);
 
     // Instancia e monta o jogo
     this.currentGameInstance = gameMeta.create();
@@ -310,6 +333,7 @@ class AppController {
 
   showHome() {
     this.destroyActiveGame();
+    document.body.removeAttribute('data-game-theme');
     this.currentCategory = null;
     this.currentGameId = null;
 

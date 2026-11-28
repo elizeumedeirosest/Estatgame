@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstatGame - Laboratório Interativo de Probabilidade & Paradoxos</title>
+  
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/game-shell.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header com Logo e Navegação de Categorias -->
+    <header class="app-header">
+      <a href="#" class="brand">
+        <div class="brand-icon">∑</div>
+        <span class="brand-title">EstatGame</span>
+        <span class="brand-badge">Experimental</span>
+      </a>
+
+      <nav class="category-nav" id="categoryNav">
+        <button class="category-tab active" data-category="ilusoes">
+          <span class="category-dot"></span>
+          Ilusões
+        </button>
+        <button class="category-tab" data-category="sorte">
+          <span class="category-dot"></span>
+          Sorte
+        </button>
+        <button class="category-tab" data-category="julgamento">
+          <span class="category-dot"></span>
+          Julgamento
+        </button>
+        <button class="category-tab" data-category="estrategia">
+          <span class="category-dot"></span>
+          Estratégia
+        </button>
+        <button class="category-tab" data-category="caos">
+          <span class="category-dot"></span>
+          Caos
+        </button>
+      </nav>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="app-main">
+      <!-- Grid de Seleção de Jogos da Categoria Atual -->
+      <section class="games-shelf" id="gamesShelf" aria-label="Jogos da categoria"></section>
+
+      <!-- Área de Execução do Jogo Ativo -->
+      <section class="stage-container" id="stageContainer" aria-live="polite">
+        <div class="stage-header">
+          <div class="stage-info">
+            <h1 class="stage-title" id="stageTitle">Selecione um Experimento</h1>
+            <p class="stage-subtitle" id="stageSubtitle">Explore a probabilidade através de escolhas interativas e simulação de Monte Carlo.</p>
+          </div>
+          <div class="stage-actions" id="stageActions"></div>
+        </div>
+
+        <div class="stage-content" id="stageContent">
+          <!-- Conteúdo dinâmico injetado pelo motor do jogo -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Rodapé Minimalista -->
+    <footer class="app-footer">
+      <span>EstatGame - Modelagem e experimentos estatísticos visuais.</span>
+      <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub Pages Ready</a>
+    </footer>
+  </div>
+
+  <!-- Ponto de Entrada da Aplicação -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -14,6 +14,19 @@ body[data-game-theme] .app-footer {
   border-color: rgba(255, 255, 255, 0.08);
 }
 
+body[data-game-theme] .theorem-section {
+  background: rgba(0, 0, 0, 0.34);
+  border-color: rgba(255, 255, 255, 0.1);
+  border-left-width: 4px;
+  border-left-color: var(--game-theme-accent, var(--accent));
+}
+
+body[data-game-theme] .theorem-icon {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: var(--game-theme-accent, var(--accent));
+}
+
 /* 1. Monty Hall — Palco de TV Game Show (Veludo Carmim & Ouro) */
 body[data-game-theme="monty-hall"] { background: radial-gradient(circle at 50% 18%, #360d1f 0%, #16060e 58%, #0a0307 100%); }
 .game-playfield[data-game-theme="monty-hall"] {
@@ -425,11 +438,13 @@ body[data-game-theme="urna-polya"] { background: radial-gradient(circle at 50% 1
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
   text-align: center;
-  max-width: 480px;
+  max-width: 560px;
   width: 100%;
-  padding: 28px 24px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px 22px;
   border-radius: var(--radius-xl);
   background: radial-gradient(circle at 50% 0%, rgba(59, 16, 34, 0.96), rgba(20, 7, 13, 0.98));
   border: 1px solid rgba(251, 191, 36, 0.38);
@@ -437,28 +452,43 @@ body[data-game-theme="urna-polya"] { background: radial-gradient(circle at 50% 1
   animation: popBounce 300ms var(--ease-spring);
 }
 
+.mh-focus-modal .mh-door-frame-lg {
+  width: 146px;
+  height: 208px;
+}
+
+.mh-focus-modal .mh-door-frame-revealed {
+  width: 128px;
+  height: 184px;
+}
+
+.mh-focus-modal .mh-door-panel-top,
+.mh-focus-modal .mh-door-panel-bottom {
+  height: 66px;
+}
+
 .mh-focus-door-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 /* Row layout for the two doors in decide modal */
 .mh-focus-row {
   display: flex;
-  gap: 24px;
+  gap: 20px;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .mh-focus-vs {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 800;
-  color: rgba(255,255,255,0.4);
-  padding-top: 40px;
+  color: rgba(255,255,255,0.45);
+  padding-top: 12px;
 }
 
 .mh-focus-tag {
@@ -996,4 +1026,68 @@ canvas.game-canvas {
   background: #fb923c;
   border-color: #fed7aa;
   transform: scale(1.2);
+}
+
+/* ============================================================
+   Paletas dos Novos Jogos
+   ============================================================ */
+
+/* Loteria — Cassino Dourado (Fundo de Veludo Verde-Escuro & Ouro) */
+body[data-game-theme="loteria"] { background: radial-gradient(circle at 50% 20%, #1a3a0f 0%, #0c1d07 60%, #060f04 100%); }
+.game-playfield[data-game-theme="loteria"] {
+  background: radial-gradient(ellipse at 50% 0%, #1e4411 0%, #0f2208 65%, #07160504 100%);
+  border-color: rgba(234, 179, 8, 0.32);
+  --bg-surface: rgba(14, 36, 8, 0.88);
+  --accent: #eab308;
+  --accent-gold: #fde047;
+  --border-card: rgba(234, 179, 8, 0.22);
+  --game-theme-accent: #eab308;
+}
+
+/* Pokémon Shiny — Noite Estrelada (Roxo Profundo & Laranja Elétrico) */
+body[data-game-theme="pokemon-shiny"] { background: radial-gradient(circle at 50% 20%, #1a0a2e 0%, #0d0518 60%, #070210 100%); }
+.game-playfield[data-game-theme="pokemon-shiny"] {
+  background: radial-gradient(ellipse at 50% 0%, #200c38 0%, #110620 65%, #090315 100%);
+  border-color: rgba(255, 107, 53, 0.32);
+  --bg-surface: rgba(20, 8, 40, 0.88);
+  --accent: #ff6b35;
+  --accent-gold: #fbbf24;
+  --border-card: rgba(255, 107, 53, 0.22);
+  --game-theme-accent: #ff6b35;
+}
+
+/* Colecionador de Cupons — Álbum Vivo (Índigo Profundo & Lavanda) */
+body[data-game-theme="colecionador-cupons"] { background: radial-gradient(circle at 50% 20%, #1a1038 0%, #0d081c 60%, #070510 100%); }
+.game-playfield[data-game-theme="colecionador-cupons"] {
+  background: radial-gradient(ellipse at 50% 0%, #1e1240 0%, #100920 65%, #080515 100%);
+  border-color: rgba(192, 132, 252, 0.32);
+  --bg-surface: rgba(18, 10, 38, 0.88);
+  --accent: #c084fc;
+  --accent-gold: #f0abfc;
+  --border-card: rgba(192, 132, 252, 0.22);
+  --game-theme-accent: #c084fc;
+}
+
+/* Ruína do Jogador — Mesa de Batalha (Ardósia Fria & Azul/Vermelho) */
+body[data-game-theme="ruina-jogador"] { background: radial-gradient(circle at 50% 20%, #0d1f36 0%, #07101c 60%, #03070f 100%); }
+.game-playfield[data-game-theme="ruina-jogador"] {
+  background: radial-gradient(ellipse at 50% 0%, #0f2440 0%, #08131f 65%, #040b15 100%);
+  border-color: rgba(56, 189, 248, 0.28);
+  --bg-surface: rgba(8, 20, 38, 0.88);
+  --accent: #38bdf8;
+  --accent-gold: #fda4af;
+  --border-card: rgba(56, 189, 248, 0.2);
+  --game-theme-accent: #38bdf8;
+}
+
+/* Tanques Alemães — Campo de Batalha (Cáqui & Enferrujado) */
+body[data-game-theme="tanques-alemaes"] { background: radial-gradient(circle at 50% 20%, #1e200d 0%, #0f1007 60%, #080903 100%); }
+.game-playfield[data-game-theme="tanques-alemaes"] {
+  background: radial-gradient(ellipse at 50% 0%, #252710 0%, #131508 65%, #0a0b05 100%);
+  border-color: rgba(163, 177, 85, 0.3);
+  --bg-surface: rgba(20, 22, 8, 0.88);
+  --accent: #a3b155;
+  --accent-gold: #d4ac0d;
+  --border-card: rgba(163, 177, 85, 0.22);
+  --game-theme-accent: #a3b155;
 }

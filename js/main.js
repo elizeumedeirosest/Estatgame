@@ -37,7 +37,9 @@ class AppController {
       btnGameHelp: document.getElementById('btnGameHelp'),
       gameBackCategoryLabel: document.getElementById('gameBackCategoryLabel'),
       gameActiveTitle: document.getElementById('gameActiveTitle'),
+      gameActiveDesc: document.getElementById('gameActiveDesc'),
       gamePlayfield: document.getElementById('gamePlayfield'),
+      theoremSection: document.getElementById('theoremSection'),
       theoremContent: document.getElementById('theoremContent')
     };
 
@@ -272,11 +274,11 @@ class AppController {
     this.elements.categoryStripIcon.innerHTML = cat.iconSvg;
     this.elements.categoryStripIcon.style.color = cat.color;
 
-    // Jogos Limpos (Símbolo + Nome + Seta)
+    // Jogos Limpos (Símbolo SVG + Nome + Seta)
     const catGames = GAMES.filter(g => g.category === categoryKey);
     this.elements.gamesGrid.innerHTML = catGames.map(game => `
-      <div class="clean-game-card" data-game-id="${game.id}">
-        <span class="clean-game-icon">${game.icon}</span>
+      <div class="clean-game-card" data-game-id="${game.id}" style="--cat-accent: ${cat.color};">
+        <div class="clean-game-icon">${game.iconSvg || game.icon}</div>
         <span class="clean-game-title">${game.title}</span>
         <div class="clean-game-arrow">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -318,7 +320,11 @@ class AppController {
     const cat = CATEGORIES[categoryKey];
     this.elements.gameBackCategoryLabel.textContent = `Voltar para ${cat?.name || 'Jogos'}`;
     this.elements.gameActiveTitle.textContent = gameMeta.title;
+    if (this.elements.gameActiveDesc) {
+      this.elements.gameActiveDesc.textContent = gameMeta.description;
+    }
     this.elements.gamePlayfield.setAttribute('data-game-theme', gameId);
+    this.elements.theoremSection?.setAttribute('data-game-theme', gameId);
     document.body.setAttribute('data-game-theme', gameId);
 
     // Instancia e monta o jogo

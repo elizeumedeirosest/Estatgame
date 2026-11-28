@@ -106,7 +106,7 @@ export class TwoChildrenGame extends BaseGame {
           <li>(Menino, Menino)</li>
           <li>(Menino, Menina)</li>
           <li>(Menina, Menino)</li>
-          <li><strike style="color: #ef4444;">(Menina, Menina)</strike> &mdash; <em>Eliminada pelo enunciado ("sabemos que pelo menos um é menino").</em></li>
+          <li><strike style="color: #ef4444;">(Menina, Menina)</strike> (eliminada pelo enunciado: sabemos que pelo menos um é menino).</li>
         </ol>
         <p>Restam apenas <strong>3 possibilidades</strong> válidas. Em apenas 1 delas ambos são meninos: <strong>1/3 = 33,3%</strong>.</p>
         <p>Só seria 50% se a informação especificasse um filho pré-definido (por exemplo: "o filho <em>mais velho</em> é menino").</p>

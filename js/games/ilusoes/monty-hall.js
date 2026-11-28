@@ -230,7 +230,7 @@ export class MontyHallGame extends BaseGame {
       </div>
 
       <div class="mh-controls">
-        ${phase === 'choose' ? `<p class="mh-hint">Clique em uma porta para ampliar e decidir.</p>` : ''}
+        ${phase === 'choose' ? `<p class="mh-hint">Clique em uma porta.</p>` : ''}
       </div>
     `;
 
@@ -300,16 +300,24 @@ export class MontyHallGame extends BaseGame {
   }
 
   _carSvg() {
-    return `<svg viewBox="0 0 80 48" width="128" height="76" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="6" y="22" width="68" height="18" rx="6" fill="#dc2626"/>
-      <path d="M18 22 Q24 9 35 9 L49 9 Q58 9 62 22 Z" fill="#ef4444"/>
-      <path d="M23 21 Q26 13 34 13 L46 13 Q52 13 54 21 Z" fill="#bae6fd" opacity="0.8"/>
-      <circle cx="21" cy="40" r="7.5" fill="#0f172a"/>
-      <circle cx="21" cy="40" r="3.5" fill="#94a3b8"/>
-      <circle cx="59" cy="40" r="7.5" fill="#0f172a"/>
-      <circle cx="59" cy="40" r="3.5" fill="#94a3b8"/>
-      <ellipse cx="72" cy="28" rx="3.5" ry="2.5" fill="#fde047"/>
-      <path d="M8 31 L72 31" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+    return `<svg viewBox="0 0 20 12" width="136" height="82" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+      <!-- Teto e Vidro -->
+      <rect x="5" y="1" width="9" height="1" fill="#ef4444"/>
+      <rect x="4" y="2" width="11" height="3" fill="#dc2626"/>
+      <rect x="6" y="2" width="3" height="2" fill="#bae6fd"/>
+      <rect x="10" y="2" width="4" height="2" fill="#bae6fd"/>
+      <!-- Carroceria -->
+      <rect x="1" y="5" width="18" height="4" fill="#ef4444"/>
+      <rect x="2" y="4" width="16" height="1" fill="#dc2626"/>
+      <rect x="1" y="6" width="18" height="1" fill="#f87171"/>
+      <!-- Farol e Lanterna -->
+      <rect x="18" y="6" width="1" height="2" fill="#fde047"/>
+      <rect x="1" y="6" width="1" height="2" fill="#fca5a5"/>
+      <!-- Rodas -->
+      <rect x="3" y="8" width="4" height="3" fill="#0f172a"/>
+      <rect x="4" y="9" width="2" height="1" fill="#cbd5e1"/>
+      <rect x="13" y="8" width="4" height="3" fill="#0f172a"/>
+      <rect x="14" y="9" width="2" height="1" fill="#cbd5e1"/>
     </svg>`;
   }
 
@@ -318,7 +326,7 @@ export class MontyHallGame extends BaseGame {
       <div style="display: flex; flex-direction: column; gap: 12px;">
         <p><strong>Probabilidade Condicional &amp; Regra de Bayes:</strong></p>
         <p>Ao escolher uma porta entre 3, sua chance inicial de acertar é <strong>1/3 (33,3%)</strong>. As outras duas portas somadas concentram <strong>2/3 (66,7%)</strong>.</p>
-        <p>O apresentador <em>nunca</em> abre o carro — ele obrigatoriamente revela uma cabra entre as portas não escolhidas. Com isso, toda a probabilidade de 2/3 se transfere para a única porta restante fechada.</p>
+        <p>O apresentador <em>nunca</em> abre o carro, pois ele obrigatoriamente revela uma cabra entre as portas não escolhidas. Com isso, toda a probabilidade de 2/3 se transfere para a única porta restante fechada.</p>
         <p>Resultado: <strong>trocar vence em 2/3 dos casos (66,7%)</strong>, enquanto manter vence em apenas 1/3 (33,3%).</p>
       </div>
     `;

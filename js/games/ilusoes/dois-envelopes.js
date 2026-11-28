@@ -53,7 +53,7 @@ export class TwoEnvelopesGame extends BaseGame {
 
   updateUI() {
     const root = document.getElementById('envelopesRoot');
-    if (!root) return;
+    if (!root || !this.currentRound) return;
 
     const { currentRound, stats } = this;
     const avgStay = stats.rounds ? Math.round(stats.stayGain / stats.rounds) : 0;

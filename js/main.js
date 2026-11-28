@@ -296,6 +296,7 @@ class AppController {
     const cat = CATEGORIES[categoryKey];
     this.elements.gameBackCategoryLabel.textContent = `Voltar para ${cat?.name || 'Jogos'}`;
     this.elements.gameActiveTitle.textContent = gameMeta.title;
+    this.elements.gamePlayfield.setAttribute('data-game-theme', gameId);
 
     // Instancia e monta o jogo
     this.currentGameInstance = gameMeta.create();

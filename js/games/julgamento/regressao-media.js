@@ -87,9 +87,9 @@ export class RegressionToMeanGame extends BaseGame {
       <div style="background: var(--bg-surface); padding: 24px; border-radius: var(--radius-lg); border: 1px solid var(--border-card); display: flex; flex-direction: column; align-items: center; gap: 16px;">
         <span style="font-size: 15px; font-weight: 700;">O atleta acabou de pontuar <strong>${currentScore}</strong>. Como você reage?</span>
         <div class="game-controls">
-          <button class="btn btn-danger" id="btnBronca">Dar Bronca 🤬</button>
-          <button class="btn btn-outline" id="btnNeutro">Ficar em Silêncio 😐</button>
-          <button class="btn btn-primary" id="btnElogio">Elogiar Muito 🌟</button>
+          <button class="btn btn-danger" id="btnBronca">Dar Bronca</button>
+          <button class="btn btn-outline" id="btnNeutro">Ficar em Silêncio</button>
+          <button class="btn btn-primary" id="btnElogio">Elogiar Muito</button>
         </div>
       </div>
 

@@ -71,7 +71,7 @@ export class MedicalTestGame extends BaseGame {
           </div>
         </div>
 
-        <div style="padding: 14px 18px; border-radius: var(--radius-md); background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.25); font-size: 14px;">
+        <div style="padding: 14px 18px; border-radius: var(--radius-md); background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.25); font-size: 14px;">
           Ao todo, <strong>${formatNumber(totalPos)} pessoas</strong> testam positivo. Destas, apenas <strong>${formatNumber(truePos)}</strong> estão doentes: 
           ${formatNumber(truePos)} / ${formatNumber(totalPos)} = <strong>${formatPercent(realProb, 1)}</strong>!
         </div>

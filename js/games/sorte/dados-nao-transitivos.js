@@ -1,6 +1,6 @@
-/* Jogo: Dados Não-Transitivos de Efron - Duelo Pedra-Papel-Tesoura */
+/* Jogo: Dados Não-Transitivos de Efron — Duelo com Dados SVG */
 import { BaseGame } from '../../core/base-game.js';
-import { formatPercent, formatNumber } from '../../core/math-utils.js';
+import { formatPercent } from '../../core/math-utils.js';
 
 export class IntransitiveDiceGame extends BaseGame {
   constructor() {
@@ -59,6 +59,25 @@ export class IntransitiveDiceGame extends BaseGame {
     this.updateUI();
   }
 
+  /* Desenha face de dado em SVG (0 a 6 pintas) */
+  _dieFaceSvg(value, color) {
+    const pipMap = {
+      0: [],
+      1: [[32, 32]],
+      2: [[18, 18], [46, 46]],
+      3: [[18, 18], [32, 32], [46, 46]],
+      4: [[18, 18], [46, 18], [18, 46], [46, 46]],
+      5: [[18, 18], [46, 18], [32, 32], [18, 46], [46, 46]],
+      6: [[18, 16], [46, 16], [18, 32], [46, 32], [18, 48], [46, 48]]
+    };
+    const pips = pipMap[value] || [];
+    const pipsHtml = pips.length
+      ? pips.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="5.5" fill="${color}"/>`).join('')
+      : `<text x="32" y="40" text-anchor="middle" fill="${color}" font-family="var(--font-display)" font-size="26" font-weight="800">0</text>`;
+
+    return `<svg viewBox="0 0 64 64" width="64" height="64" xmlns="http://www.w3.org/2000/svg">${pipsHtml}</svg>`;
+  }
+
   render() {
     this.container.innerHTML = `<div id="diceRoot"></div>`;
     this.updateUI();
@@ -93,28 +112,30 @@ export class IntransitiveDiceGame extends BaseGame {
           ${Object.entries(dice).map(([key, d]) => `
             <button class="btn ${playerDie === key ? 'btn-primary' : 'btn-outline'}" data-die="${key}" style="border-left: 4px solid ${d.color}; display: flex; flex-direction: column; align-items: flex-start; padding: 10px 14px; gap: 4px;">
               <span style="font-weight: 800;">${d.name}</span>
-              <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">[${d.faces.join(',')}]</span>
+              <span style="font-size: 11px; opacity: 0.75; font-family: var(--font-mono);">[${d.faces.join(',')}]</span>
             </button>
           `).join('')}
         </div>
       </div>
 
-      <!-- Duelo dos Dados -->
-      <div style="display: flex; justify-content: center; align-items: center; gap: 32px; padding: 20px 0;">
-        <div style="text-align: center;">
-          <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px;">VOCÊ (${dice[playerDie].name})</div>
-          <div style="width: 80px; height: 80px; background: var(--bg-surface); border: 3px solid ${dice[playerDie].color}; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; box-shadow: 0 0 24px rgba(0,0,0,0.5);">
-            ${lastDuel?.pRoll ?? '-'}
+      <!-- Arena de Duelo dos Dados SVG -->
+      <div class="dice-duel-arena">
+        <div class="dice-duel-side">
+          <div class="dice-duel-who">VOCÊ (${dice[playerDie].name})</div>
+          <div class="dice-cube ${lastDuel?.winner === 'player' ? 'is-winner' : ''}" style="--die-color: ${dice[playerDie].color};">
+            ${this._dieFaceSvg(lastDuel?.pRoll ?? 0, dice[playerDie].color)}
           </div>
+          <span class="tabular-nums" style="font-size: 14px; font-weight: 800; color: ${dice[playerDie].color};">${lastDuel?.pRoll ?? 0} pts</span>
         </div>
 
         <div style="font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--text-muted);">VS</div>
 
-        <div style="text-align: center;">
-          <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px;">IA (${dice[aiDie].name})</div>
-          <div style="width: 80px; height: 80px; background: var(--bg-surface); border: 3px solid ${dice[aiDie].color}; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; box-shadow: 0 0 24px rgba(0,0,0,0.5);">
-            ${lastDuel?.aRoll ?? '-'}
+        <div class="dice-duel-side">
+          <div class="dice-duel-who">IA (${dice[aiDie].name})</div>
+          <div class="dice-cube ${lastDuel?.winner === 'ai' ? 'is-winner' : ''}" style="--die-color: ${dice[aiDie].color};">
+            ${this._dieFaceSvg(lastDuel?.aRoll ?? 0, dice[aiDie].color)}
           </div>
+          <span class="tabular-nums" style="font-size: 14px; font-weight: 800; color: ${dice[aiDie].color};">${lastDuel?.aRoll ?? 0} pts</span>
         </div>
       </div>
 

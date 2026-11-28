@@ -1,4 +1,4 @@
-/* Jogo: Paradoxo dos Aniversários - Foco em Experimentação Interativa */
+/* Jogo: Paradoxo dos Aniversários — Visual de Calendário com Avatars */
 import { BaseGame } from '../../core/base-game.js';
 import { randomInt, formatPercent } from '../../core/math-utils.js';
 
@@ -47,6 +47,22 @@ export class BirthdayParadoxGame extends BaseGame {
     this.updateUI();
   }
 
+  /* Converte dia do ano → "15 Jan", "03 Jul" etc */
+  _dayLabel(dayOfYear) {
+    const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    const days = [31,28,31,30,31,30,31,31,30,31,30,31];
+    let d = dayOfYear;
+    let m = 0;
+    while (d > days[m]) { d -= days[m]; m++; }
+    return `${String(d).padStart(2,'0')} ${months[m]}`;
+  }
+
+  /* Cor determinística por pessoa baseada em id */
+  _personColor(id) {
+    const hue = (id * 47) % 360;
+    return `hsl(${hue}, 70%, 65%)`;
+  }
+
   render() {
     this.container.innerHTML = `<div id="bdayRoot"></div>`;
     this.updateUI();
@@ -59,53 +75,70 @@ export class BirthdayParadoxGame extends BaseGame {
     const theo = this.calculateTheoretical(this.groupSize);
     const hasMatch = Boolean(this.currentTrial?.matchDay);
     const totalPairs = (this.groupSize * (this.groupSize - 1)) / 2;
+    const matchDay = this.currentTrial?.matchDay;
+    const matchingMembers = matchDay
+      ? this.currentTrial.members.filter(m => m.day === matchDay)
+      : [];
 
     root.innerHTML = `
       <div class="metrics-row">
         <div class="metric-card">
-          <span class="metric-label">Tamanho da Sala</span>
-          <span class="metric-value tabular-nums">${this.groupSize} pessoas</span>
-          <span class="metric-subtext">${totalPairs} pares distintos comparados</span>
+          <span class="metric-label">Pessoas na Sala</span>
+          <span class="metric-value tabular-nums">${this.groupSize}</span>
+          <span class="metric-subtext">${totalPairs} pares comparados</span>
         </div>
-        <div class="metric-card" style="border-color: rgba(245, 158, 11, 0.3);">
+        <div class="metric-card" style="border-color: rgba(251,113,133,0.4);">
           <span class="metric-label">Probabilidade Teórica</span>
-          <span class="metric-value tabular-nums" style="color: var(--accent-gold);">${formatPercent(theo)}</span>
-          <span class="metric-subtext">Chance de ao menos 1 par coincidir</span>
+          <span class="metric-value tabular-nums" style="color: #fb7185;">${formatPercent(theo)}</span>
+          <span class="metric-subtext">de ao menos 1 par coincidir</span>
         </div>
-      </div>
-
-      <!-- Slider Dinâmico do Tamanho da Sala -->
-      <div style="background: var(--bg-surface); padding: 22px; border-radius: var(--radius-md); border: 1px solid var(--border-card); display: flex; flex-direction: column; gap: 12px;">
-        <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 600;">
-          <span>Ajuste a quantidade de pessoas na sala:</span>
-          <span class="tabular-nums" style="color: var(--accent); font-size: 16px;">${this.groupSize} pessoas</span>
-        </div>
-        <input type="range" id="bdaySlider" min="2" max="60" value="${this.groupSize}" style="width: 100%; accent-color: var(--accent-gold); cursor: pointer;" />
-      </div>
-
-      <!-- Pessoas na Sala Atual -->
-      <div style="background: var(--bg-surface); padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--border-card); display: flex; flex-direction: column; gap: 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-weight: 700; font-size: 15px;">Amostra da Sala Atual:</span>
-          <span style="font-weight: 700; font-size: 13px; color: ${hasMatch ? '#10b981' : 'var(--text-muted)'}; background: ${hasMatch ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.05)'}; padding: 4px 12px; border-radius: var(--radius-full);">
-            ${hasMatch ? `✓ Par com Aniversário no Dia ${this.currentTrial.matchDay}!` : 'Nenhum aniversário coincidiu'}
+        <div class="metric-card" style="border-color: ${hasMatch ? 'rgba(52,211,153,0.4)' : 'var(--border-card)'};">
+          <span class="metric-label">Resultado</span>
+          <span class="metric-value" style="font-size: 15px; color: ${hasMatch ? '#34d399' : '#94a3b8'};">
+            ${hasMatch ? '✓ Coincidência!' : '✗ Sem par'}
           </span>
+          <span class="metric-subtext">${hasMatch ? `Dia ${this._dayLabel(matchDay)}` : 'Nenhum par igual'}</span>
         </div>
+      </div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; max-height: 160px; overflow-y: auto;">
-          ${(this.currentTrial?.members || []).map(m => {
-            const isMatch = m.day === this.currentTrial?.matchDay;
-            return `
-              <div style="padding: 6px 10px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; border: 1px solid ${isMatch ? '#10b981' : 'var(--border-card)'}; background: ${isMatch ? 'rgba(16, 185, 129, 0.2)' : 'var(--bg-card)'}; color: ${isMatch ? '#86efac' : 'var(--text-body)'};">
-                P${m.id}: Dia ${m.day}
+      <!-- Slider -->
+      <div class="bday-controls-row">
+        <span class="bday-slider-label">Ajustar sala:</span>
+        <input type="range" id="bdaySlider" min="2" max="60" value="${this.groupSize}" class="bday-slider" />
+        <span class="bday-slider-val tabular-nums">${this.groupSize} pessoas</span>
+      </div>
+
+      <!-- Resultado com destaque se houver match -->
+      ${hasMatch ? `
+        <div class="bday-match-banner">
+          <div class="bday-match-avatars">
+            ${matchingMembers.map(m => `
+              <div class="bday-avatar" style="background: ${this._personColor(m.id)};">
+                P${m.id}
               </div>
-            `;
-          }).join('')}
+            `).join(`<div class="bday-match-eq">=</div>`)}
+          </div>
+          <div class="bday-match-text">
+            Aniversário em comum: <strong>${this._dayLabel(matchDay)}</strong>
+          </div>
         </div>
+      ` : ''}
+
+      <!-- Grid de pessoas na sala -->
+      <div class="bday-room-grid">
+        ${(this.currentTrial?.members || []).map(m => {
+          const isMatch = m.day === matchDay;
+          return `
+            <div class="bday-person-chip ${isMatch ? 'is-match' : ''}" title="Pessoa ${m.id}">
+              <div class="bday-person-dot" style="background: ${this._personColor(m.id)};"></div>
+              <span class="bday-person-date">${this._dayLabel(m.day)}</span>
+            </div>
+          `;
+        }).join('')}
       </div>
 
       <div class="game-controls">
-        <button class="btn btn-primary" id="btnResample">Sortear Outro Grupo com ${this.groupSize} Pessoas</button>
+        <button class="btn btn-primary" id="btnResample">Sortear Nova Sala com ${this.groupSize} Pessoas</button>
       </div>
     `;
 

@@ -1,43 +1,43 @@
-/* Tokens de Design — EstatGame (Paleta Premium Sofisticada) */
+/* Tokens de Design — EstatGame (Paleta A: Obsidiana Quente, Marfim & Cobre) */
 :root {
-  /* Fundos: slate profundo, não pitch black */
-  --bg-deep:    #07080f;
-  --bg-surface: #0c0e1a;
-  --bg-card:    #111526;
-  --bg-card-hover: #171c30;
-  --bg-overlay: rgba(7, 8, 15, 0.94);
+  /* Fundos: carvão quente, não pitch-black frio */
+  --bg-deep:       #0d0c0b;
+  --bg-surface:    #141210;
+  --bg-card:       #1a1714;
+  --bg-card-hover: #221f1b;
+  --bg-overlay:    rgba(13, 12, 11, 0.94);
 
-  /* Bordas sutis */
-  --border-subtle:     rgba(255, 255, 255, 0.055);
-  --border-card:       rgba(255, 255, 255, 0.09);
-  --border-card-hover: rgba(99, 102, 241, 0.45);
+  /* Bordas sutis com toque quente */
+  --border-subtle:     rgba(245, 242, 235, 0.07);
+  --border-card:       rgba(245, 242, 235, 0.11);
+  --border-card-hover: rgba(217, 119, 87, 0.45);
 
-  /* Texto */
-  --text-white: #f1f5f9;
-  --text-body:  #94a3b8;
-  --text-muted: #4b5563;
-  --text-dark:  #07080f;
+  /* Texto: marfim suave — muito mais confortável que branco puro */
+  --text-white: #f5f2eb;
+  --text-body:  #a09890;
+  --text-muted: #6b5f57;
+  --text-dark:  #0d0c0b;
 
-  /* Acento principal: Índigo/Violeta suave — um único elemento brilhante */
-  --accent:          #6366f1;
-  --accent-soft:     rgba(99, 102, 241, 0.18);
-  --accent-glow:     rgba(99, 102, 241, 0.28);
+  /* Acento principal: Terracota / Cobre fosco */
+  --accent:          #d97757;
+  --accent-soft:     rgba(217, 119, 87, 0.16);
+  --accent-glow:     rgba(217, 119, 87, 0.28);
 
-  /* Acento secundário: âmbar quente, não dourado gritante */
-  --accent-gold:     #d97706;
-  --accent-gold-soft:rgba(217, 119, 6, 0.18);
-  --accent-gold-glow:rgba(217, 119, 6, 0.3);
+  /* Acento secundário: ouro suave */
+  --accent-gold:      #c9933a;
+  --accent-gold-soft: rgba(201, 147, 58, 0.16);
+  --accent-gold-glow: rgba(201, 147, 58, 0.28);
 
-  /* Acento terciário: verde esmeralda suave */
+  /* Estados */
   --accent-green: #10b981;
   --accent-red:   #f43f5e;
 
-  /* Cores das Categorias (únicas por categoria, moderadas) */
+  /* Cores das Categorias (vívidas, contrastam bem com o fundo quente) */
   --cat-ilusoes:    #f59e0b;
-  --cat-sorte:      #10b981;
-  --cat-julgamento: #6366f1;
+  --cat-sorte:      #34d399;
+  --cat-julgamento: #60a5fa;
   --cat-estrategia: #fb923c;
-  --cat-caos:       #a78bfa;
+  --cat-caos:       #c084fc;
 
   /* Tipografia */
   --font-display: 'Syne', 'Space Grotesk', sans-serif;
@@ -76,7 +76,6 @@ body {
   position: relative;
 }
 
-/* Fundo: nebulosa suave com gradiente radial — sem partículas neon */
 #bgCanvas {
   position: fixed;
   top: 0; left: 0;
@@ -93,9 +92,9 @@ body {
 
 ::selection {
   background: var(--accent);
-  color: #ffffff;
+  color: #0d0c0b;
 }
 
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track  { background: var(--bg-deep); }
-::-webkit-scrollbar-thumb  { background: rgba(99, 102, 241, 0.3); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb  { background: rgba(217, 119, 87, 0.3); border-radius: var(--radius-full); }

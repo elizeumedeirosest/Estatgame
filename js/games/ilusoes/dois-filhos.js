@@ -71,9 +71,18 @@ export class TwoChildrenGame extends BaseGame {
       <!-- Representação da Família Sorteada -->
       <div style="background: var(--bg-surface); padding: 32px; border-radius: var(--radius-lg); border: 1px solid var(--border-card); display: flex; flex-direction: column; align-items: center; gap: 16px;">
         <span style="font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700;">Família Sorteada:</span>
-        <div style="display: flex; gap: 32px; font-size: 56px;">
-          <div>${this.currentFamily[0] === 'menino' ? '👦' : '👧'}</div>
-          <div>${this.currentFamily[1] === 'menino' ? '👦' : '👧'}</div>
+        <div style="display: flex; gap: 36px; align-items: center;">
+          ${this.currentFamily.map(child => `
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 24px; border-radius: var(--radius-md); background: rgba(255,255,255,0.04); border: 1px solid ${child === 'menino' ? 'rgba(56,189,248,0.4)' : 'rgba(253,164,175,0.4)'};">
+              <svg viewBox="0 0 48 48" width="56" height="56" fill="none">
+                <circle cx="24" cy="16" r="9" fill="${child === 'menino' ? '#38bdf8' : '#fda4af'}"/>
+                <path d="M10 42C10 33.163 16.268 26 24 26C31.732 26 38 33.163 38 42" stroke="${child === 'menino' ? '#38bdf8' : '#fda4af'}" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+              <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: ${child === 'menino' ? '#38bdf8' : '#fda4af'};">
+                ${child === 'menino' ? 'Menino' : 'Menina'}
+              </span>
+            </div>
+          `).join('')}
         </div>
         <div style="font-weight: 700; font-size: 16px; color: ${isBoth ? '#10b981' : 'var(--text-body)'};">
           ${isBoth ? 'Ambos são meninos! (1/3)' : 'Apenas um menino (2/3)'}

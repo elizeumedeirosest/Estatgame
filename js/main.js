@@ -88,8 +88,8 @@ class AppController {
       const gy = H * 0.42;
       const gr = Math.max(W, H) * 0.72;
       const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
-      grad.addColorStop(0,   'rgba(99, 102, 241, 0.055)');
-      grad.addColorStop(0.4, 'rgba(79, 70, 229, 0.028)');
+      grad.addColorStop(0,   'rgba(217, 119, 87, 0.05)');
+      grad.addColorStop(0.45,'rgba(201, 147, 58, 0.025)');
       grad.addColorStop(1,   'rgba(0, 0, 0, 0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);

@@ -101,9 +101,9 @@ export class MontyHallGame extends BaseGame {
         clickable = true;
       } else if (phase === 'decide') {
         if (door === revealedDoor) {
-          extraClass = 'mh-opened';
-          insideIcon = this._pixelGoatSvg();
-          statusLabel = 'Cabra';
+          extraClass = 'mh-opened mh-revealed';
+          insideIcon = ''; /* goat hidden in blurred bg - only shown in modal reveal */
+          statusLabel = 'Revelada';
         } else if (door === selectedDoor) {
           extraClass = 'mh-selected';
           statusLabel = 'Sua Escolha';
@@ -146,24 +146,45 @@ export class MontyHallGame extends BaseGame {
     const focusOverlayHtml = phase === 'decide' ? `
       <div class="mh-focus-backdrop">
         <div class="mh-focus-modal">
-          <div class="mh-focus-door-wrap">
-            <span class="mh-door-num" style="font-size: 14px;">PORTA 0${selectedDoor}</span>
-            <div class="mh-door-frame mh-door-frame-lg">
-              <div class="mh-door-leaf">
-                <div class="mh-door-panel-top"></div>
-                <div class="mh-door-panel-bottom"></div>
-                <div class="mh-door-knob"></div>
+          <div class="mh-focus-row">
+            <!-- Porta escolhida: fechada (decisão) -->
+            <div class="mh-focus-door-wrap">
+              <span class="mh-door-num" style="font-size: 14px;">PORTA 0${selectedDoor}</span>
+              <div class="mh-door-frame mh-door-frame-lg">
+                <div class="mh-door-leaf">
+                  <div class="mh-door-panel-top"></div>
+                  <div class="mh-door-panel-bottom"></div>
+                  <div class="mh-door-knob"></div>
+                </div>
               </div>
+              <span class="mh-focus-tag mh-tag-selected">SUA ESCOLHA</span>
+            </div>
+
+            <!-- Divisor -->
+            <div class="mh-focus-vs">ou</div>
+
+            <!-- Porta revelada pelo apresentador: cabra visível -->
+            <div class="mh-focus-door-wrap">
+              <span class="mh-door-num" style="font-size: 14px;">PORTA 0${revealedDoor}</span>
+              <div class="mh-door-frame mh-door-frame-lg mh-door-frame-revealed">
+                <div class="mh-door-interior">${this._pixelGoatSvg()}</div>
+                <div class="mh-door-leaf mh-leaf-open">
+                  <div class="mh-door-panel-top"></div>
+                  <div class="mh-door-panel-bottom"></div>
+                  <div class="mh-door-knob"></div>
+                </div>
+              </div>
+              <span class="mh-focus-tag mh-tag-goat">CABRA</span>
             </div>
           </div>
 
           <p class="mh-focus-info">
-            O apresentador descartou a <strong>Porta 0${revealedDoor}</strong> (Cabra).<br>
-            Deseja abrir a <strong>Porta 0${selectedDoor}</strong> ou trocar pela <strong>Porta 0${otherClosedDoor}</strong>?
+            O apresentador revelou uma <strong>cabra</strong> na Porta 0${revealedDoor}.<br>
+            Você mantém a <strong>Porta 0${selectedDoor}</strong> ou troca pela <strong>Porta 0${otherClosedDoor}</strong>?
           </p>
 
           <div class="mh-decide-btns">
-            <button class="mh-btn mh-btn-stay" id="mhBtnStay">Abrir Porta 0${selectedDoor}</button>
+            <button class="mh-btn mh-btn-stay" id="mhBtnStay">Manter Porta 0${selectedDoor}</button>
             <button class="mh-btn mh-btn-switch" id="mhBtnSwitch">Trocar para Porta 0${otherClosedDoor} &rarr;</button>
           </div>
         </div>

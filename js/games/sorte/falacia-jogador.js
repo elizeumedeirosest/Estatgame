@@ -92,7 +92,7 @@ export class GamblersFallacyGame extends BaseGame {
           <span class="metric-value tabular-nums" style="color: ${currentStreak >= streakLength ? '#f59e0b' : 'var(--text-white)'};">
             ${currentStreak}x seguidas
           </span>
-          <span class="metric-subtext">${currentStreak >= streakLength ? '🔥 Alerta de Sequência Ativa!' : 'Lançando moedas...'}</span>
+          <span class="metric-subtext">${currentStreak >= streakLength ? 'Alerta de Sequência Ativa!' : 'Lançando moedas...'}</span>
         </div>
         <div class="metric-card">
           <span class="metric-label">Próximo = Coroa (Compensou?)</span>

@@ -74,18 +74,26 @@ export class TwoEnvelopesGame extends BaseGame {
       </div>
 
       <div style="display: flex; justify-content: center; gap: 36px; padding: 28px 0; flex-wrap: wrap;">
-        <div style="width: 190px; height: 140px; background: var(--bg-surface); border: 2px solid var(--border-card); border-radius: var(--radius-md); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);">
-          <span style="font-size: 38px;">✉️</span>
-          <span style="font-size: 13px; font-weight: 700; color: var(--text-muted);">SEU ENVELOPE</span>
-          <span class="tabular-nums" style="font-size: 18px; font-weight: 800; color: var(--accent-gold);">
+        <div style="width: 210px; height: 164px; background: rgba(9, 38, 28, 0.9); border: 2px solid ${currentRound.resolved && !currentRound.switched ? '#fbbf24' : 'rgba(234, 179, 8, 0.35)'}; border-radius: var(--radius-lg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.5);">
+          <svg viewBox="0 0 64 44" width="60" height="42" fill="none">
+            <rect x="2" y="2" width="60" height="40" rx="5" fill="#143d2e" stroke="#eab308" stroke-width="2"/>
+            <path d="M4 5L32 25L60 5" stroke="#eab308" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="32" cy="24" r="5" fill="#dc2626" stroke="#fde047" stroke-width="1.5"/>
+          </svg>
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-muted);">SEU ENVELOPE</span>
+          <span class="tabular-nums" style="font-size: 20px; font-weight: 800; color: var(--accent-gold);">
             ${currentRound.resolved ? `R$ ${currentRound.userValue}` : 'R$ ???'}
           </span>
         </div>
 
-        <div style="width: 190px; height: 140px; background: var(--bg-surface); border: 2px solid var(--border-card); border-radius: var(--radius-md); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);">
-          <span style="font-size: 38px;">✉️</span>
-          <span style="font-size: 13px; font-weight: 700; color: var(--text-muted);">OUTRO ENVELOPE</span>
-          <span class="tabular-nums" style="font-size: 18px; font-weight: 800; color: var(--accent);">
+        <div style="width: 210px; height: 164px; background: rgba(9, 38, 28, 0.9); border: 2px solid ${currentRound.resolved && currentRound.switched ? '#fbbf24' : 'rgba(234, 179, 8, 0.35)'}; border-radius: var(--radius-lg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.5);">
+          <svg viewBox="0 0 64 44" width="60" height="42" fill="none">
+            <rect x="2" y="2" width="60" height="40" rx="5" fill="#143d2e" stroke="#eab308" stroke-width="2"/>
+            <path d="M4 5L32 25L60 5" stroke="#eab308" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="32" cy="24" r="5" fill="#dc2626" stroke="#fde047" stroke-width="1.5"/>
+          </svg>
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-muted);">OUTRO ENVELOPE</span>
+          <span class="tabular-nums" style="font-size: 20px; font-weight: 800; color: var(--accent);">
             ${currentRound.resolved ? `R$ ${currentRound.otherValue}` : 'R$ ???'}
           </span>
         </div>

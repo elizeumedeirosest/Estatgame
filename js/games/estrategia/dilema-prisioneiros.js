@@ -111,10 +111,10 @@ export class PrisonersDilemmaGame extends BaseGame {
 
         <div class="game-controls">
           <button class="btn btn-primary" id="btnCoop" style="background: #10b981; color: #ffffff; padding: 12px 28px; font-size: 15px;">
-            🤝 Cooperar (+3 se mútuo)
+            Cooperar (+3 se mútuo)
           </button>
           <button class="btn btn-danger" id="btnDefect" style="padding: 12px 28px; font-size: 15px;">
-            🗡️ Trair (+5 se ele cooperar)
+            Trair (+5 se ele cooperar)
           </button>
         </div>
       </div>
@@ -124,7 +124,9 @@ export class PrisonersDilemmaGame extends BaseGame {
         ${history.slice(0, 10).map(h => `
           <div style="padding: 8px 12px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 12px; text-align: center; flex-shrink: 0;">
             <div style="color: var(--text-muted);">R#${h.round}</div>
-            <div style="font-size: 16px; margin: 2px 0;">${h.player === 'cooperate' ? '🤝' : '🗡️'} vs ${h.opp === 'cooperate' ? '🤝' : '🗡️'}</div>
+            <div style="font-size: 11px; font-weight: 800; margin: 4px 0; color: ${h.player === 'cooperate' ? '#34d399' : '#f43f5e'};">
+              ${h.player === 'cooperate' ? 'COOP' : 'TRAIU'} vs <span style="color: ${h.opp === 'cooperate' ? '#34d399' : '#f43f5e'};">${h.opp === 'cooperate' ? 'COOP' : 'TRAIU'}</span>
+            </div>
             <div class="tabular-nums" style="font-weight: 700; color: #94a3b8;">+${h.pPts} / +${h.oPts}</div>
           </div>
         `).join('')}

@@ -488,7 +488,7 @@
 }
 
 .clean-cat-card:hover .clean-cat-arrow {
-  color: var(--cat-accent, var(--accent));
+  color: var(--game-icon-color, var(--accent));
   transform: translateY(2px);
 }
 
@@ -548,6 +548,8 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 20px;
+  max-width: 780px;
+  margin: 0 auto;
 }
 
 .clean-game-card {
@@ -573,7 +575,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% -10%, var(--accent-soft, rgba(217,119,87,0.1)) 0%, transparent 65%);
+  background: radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--game-icon-color, var(--accent)) 15%, transparent) 0%, transparent 65%);
   opacity: 0;
   transition: opacity var(--duration-normal);
 }
@@ -598,7 +600,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--cat-accent, var(--accent));
+  color: var(--game-icon-color, var(--accent));
   transition: transform var(--duration-normal) var(--ease-spring);
   position: relative;
   z-index: 1;

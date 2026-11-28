@@ -277,7 +277,7 @@ class AppController {
     // Jogos Limpos (Símbolo SVG + Nome + Seta)
     const catGames = GAMES.filter(g => g.category === categoryKey);
     this.elements.gamesGrid.innerHTML = catGames.map(game => `
-      <div class="clean-game-card" data-game-id="${game.id}" style="--cat-accent: ${cat.color};">
+      <div class="clean-game-card" data-game-id="${game.id}" style="--game-icon-color: ${game.iconColor || cat.color};">
         <div class="clean-game-icon">${game.iconSvg || game.icon}</div>
         <span class="clean-game-title">${game.title}</span>
         <div class="clean-game-arrow">

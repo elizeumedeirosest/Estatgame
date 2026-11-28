@@ -16,18 +16,18 @@ export class GaltonBoardGame extends BaseGame {
     this.totalBalls  = 0;
     this.animationId = null;
     this.balls       = [];
-    this.isDropping  = true;
+    this.dropTimers  = [];
     this.dropAmount  = 10;
   }
 
   mount(container) {
     super.mount(container);
     this.initCanvas();
-    this.isDropping = true;
   }
 
   destroy() {
-    this.isDropping = false;
+    this.dropTimers.forEach(t => clearTimeout(t));
+    this.dropTimers = [];
     if (this.animationId) {
       cancelAnimationFrame(this.animationId);
       this.animationId = null;
@@ -39,7 +39,9 @@ export class GaltonBoardGame extends BaseGame {
     const canvas = document.getElementById('galtonCanvas');
     if (!canvas) return;
     this.ctx = canvas.getContext('2d');
-    this.loop();
+    if (!this.animationId) {
+      this.loop();
+    }
   }
 
   dropBall() {
@@ -48,7 +50,21 @@ export class GaltonBoardGame extends BaseGame {
 
   dropBatch(n) {
     const count = n || this.dropAmount;
-    for (let i = 0; i < count; i++) {
+    const animated = Math.min(count, 15);
+    const instant  = count - animated;
+
+    for (let i = 0; i < animated; i++) {
+      if (i === 0) {
+        this.dropBall();
+      } else {
+        const timer = setTimeout(() => {
+          if (this.container) this.dropBall();
+        }, i * 55);
+        this.dropTimers.push(timer);
+      }
+    }
+
+    for (let i = 0; i < instant; i++) {
       let col = 0;
       for (let r = 0; r < this.rows; r++) {
         if (Math.random() < 0.5) col++;
@@ -56,7 +72,7 @@ export class GaltonBoardGame extends BaseGame {
       this.bins[col]++;
       this.totalBalls++;
     }
-    this.updateStats();
+    if (instant > 0) this.updateStats();
   }
 
   loop() {
@@ -84,10 +100,6 @@ export class GaltonBoardGame extends BaseGame {
         ctx.arc(px, py, pinRadius, 0, Math.PI * 2);
         ctx.fill();
       }
-    }
-
-    if (this.isDropping && Math.random() < 0.45) {
-      this.dropBall();
     }
 
     ctx.fillStyle = '#a855f7';
@@ -198,6 +210,8 @@ export class GaltonBoardGame extends BaseGame {
       updateQtyBtns();
       root?.querySelector('#btnDropSelected')?.addEventListener('click', () => this.dropBatch());
       root?.querySelector('#btnResetGalton')?.addEventListener('click',  () => {
+        this.dropTimers.forEach(t => clearTimeout(t));
+        this.dropTimers = [];
         this.bins       = new Array(this.rows + 1).fill(0);
         this.totalBalls = 0;
         this.balls      = [];

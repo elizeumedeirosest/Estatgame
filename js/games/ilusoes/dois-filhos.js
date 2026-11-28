@@ -18,7 +18,6 @@ export class TwoChildrenGame extends BaseGame {
 
   mount(container) {
     super.mount(container);
-    this.drawFamily();
   }
 
   drawFamily() {
@@ -45,6 +44,10 @@ export class TwoChildrenGame extends BaseGame {
   updateUI() {
     const root = document.getElementById('twoKidsRoot');
     if (!root) return;
+    if (!this.currentFamily) {
+      this.drawFamily();
+      return;
+    }
 
     const rate = this.trials ? (this.bothBoysCount / this.trials) : 0;
     const isBoth = this.currentFamily[0] === 'menino' && this.currentFamily[1] === 'menino';

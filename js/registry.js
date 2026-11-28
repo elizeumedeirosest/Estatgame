@@ -103,6 +103,7 @@ export const GAMES = [
     id: 'monty-hall',
     category: 'ilusoes',
     title: 'Monty Hall',
+    iconColor: '#f59e0b',
     description: 'A clássica escolha entre 3 portas. Vale a pena trocar?',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <rect x="2" y="6" width="6" height="16" rx="1"/>
@@ -118,6 +119,7 @@ export const GAMES = [
     id: 'aniversarios',
     category: 'ilusoes',
     title: 'Paradoxo dos Aniversários',
+    iconColor: '#fb7185',
     description: 'Apenas 23 pessoas bastam para 50% de mesma data.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <rect x="3" y="4" width="18" height="18" rx="2"/>
@@ -130,6 +132,7 @@ export const GAMES = [
     id: 'dois-filhos',
     category: 'ilusoes',
     title: 'Dois Filhos',
+    iconColor: '#38bdf8',
     description: 'Pelo menos um é menino: por que a chance de 2 meninos é só 1/3?',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <circle cx="8" cy="8" r="3"/>
@@ -143,6 +146,7 @@ export const GAMES = [
     id: 'dois-envelopes',
     category: 'ilusoes',
     title: 'Dois Envelopes',
+    iconColor: '#eab308',
     description: 'Um envelope contém o dobro do outro. Trocar sempre é ilusão?',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <rect x="3" y="7" width="18" height="13" rx="2"/>
@@ -157,6 +161,7 @@ export const GAMES = [
     id: 'falacia-jogador',
     category: 'sorte',
     title: 'Falácia do Jogador',
+    iconColor: '#10b981',
     description: 'Após 5 caras seguidas, a moeda precisa dar coroa?',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <circle cx="12" cy="12" r="9"/>
@@ -169,6 +174,7 @@ export const GAMES = [
     id: 'sao-petersburgo',
     category: 'sorte',
     title: 'São Petersburgo',
+    iconColor: '#f43f5e',
     description: 'Prêmio com retorno esperado infinito e utilidade humana real.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <path d="M4 20v-4l4-4 4 4 4-8 4 4"/>
@@ -180,6 +186,7 @@ export const GAMES = [
     id: 'dados-nao-transitivos',
     category: 'sorte',
     title: 'Dados de Efron',
+    iconColor: '#fb923c',
     description: 'Ciclo pedra-papel-tesoura: quem joga primeiro sempre perde.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <rect x="3" y="3" width="18" height="18" rx="3"/>
@@ -194,6 +201,7 @@ export const GAMES = [
     id: 'loteria',
     category: 'sorte',
     title: 'Loteria',
+    iconColor: '#eab308',
     description: 'Escolha 6 números e veja sua chance real de ganhar.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <circle cx="12" cy="12" r="9"/>
@@ -206,6 +214,7 @@ export const GAMES = [
     id: 'pokemon-shiny',
     category: 'sorte',
     title: 'Pokémon Shiny',
+    iconColor: '#ff6b35',
     description: 'A chance de encontrar um Pikachu shiny é de 1 em 4096.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <path d="M12 2l2.5 7.5H22l-6.5 4.5 2.5 7.5L12 17l-6 4.5 2.5-7.5L3 9.5h7.5z"/>
@@ -218,6 +227,7 @@ export const GAMES = [
     id: 'vies-sobrevivencia',
     category: 'julgamento',
     title: 'Viés de Sobrevivência',
+    iconColor: '#38bdf8',
     description: 'Onde blindar os aviões da 2ª Guerra Mundial? A sacada de Wald.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <path d="M12 3c0 0-6 3-6 9s6 9 6 9 6-3 6-9-6-9-6-9Z"/>
@@ -229,6 +239,7 @@ export const GAMES = [
     id: 'paradoxo-simpson',
     category: 'julgamento',
     title: 'Paradoxo de Simpson',
+    iconColor: '#6366f1',
     description: 'O remédio A vence em tudo, mas parece perder no total.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <rect x="3" y="12" width="4" height="9"/>
@@ -242,6 +253,7 @@ export const GAMES = [
     id: 'regressao-media',
     category: 'julgamento',
     title: 'Regressão à Média',
+    iconColor: '#f59e0b',
     description: 'Por que achamos que broncas melhoram e elogios atrapalham?',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <path d="M4 18 L8 10 L12 14 L16 6 L20 12"/>
@@ -253,6 +265,7 @@ export const GAMES = [
     id: 'teste-medico',
     category: 'julgamento',
     title: 'Teste Médico (Bayes)',
+    iconColor: '#22c55e',
     description: 'Com teste 99% preciso, dar positivo dá só 9% de doença real.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <path d="M12 2a5 5 0 0 1 5 5c0 2.1-1.3 4-3 5l1 10H9l1-10a5 5 0 0 1-3-5 5 5 0 0 1 5-5Z"/>
@@ -264,6 +277,7 @@ export const GAMES = [
     id: 'tanques-alemaes',
     category: 'julgamento',
     title: 'Tanques Alemães',
+    iconColor: '#a3b155',
     description: 'Capture números de série e estime a frota total inimiga.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <rect x="2" y="13" width="20" height="7" rx="3"/>
@@ -280,6 +294,7 @@ export const GAMES = [
     id: 'dilema-prisioneiros',
     category: 'estrategia',
     title: 'Dilema dos Prisioneiros',
+    iconColor: '#c084fc',
     description: 'Cooperar ou trair? Duelo contra Olho por Olho e outras mentes.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <rect x="2" y="3" width="9" height="18" rx="2"/>
@@ -292,6 +307,7 @@ export const GAMES = [
     id: 'secretaria',
     category: 'estrategia',
     title: 'Problema da Secretária',
+    iconColor: '#fb923c',
     description: 'A regra dos 37% (1/e) para escolher o melhor candidato.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <rect x="4" y="3" width="16" height="20" rx="2"/>
@@ -305,6 +321,7 @@ export const GAMES = [
     id: 'ruina-jogador',
     category: 'estrategia',
     title: 'Ruína do Jogador',
+    iconColor: '#38bdf8',
     description: 'Dois jogadores apostam moedas até que um deles fique sem nada.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <circle cx="8" cy="8" r="4"/>
@@ -321,6 +338,7 @@ export const GAMES = [
     id: 'galton',
     category: 'caos',
     title: 'Tabuleiro de Galton',
+    iconColor: '#a855f7',
     description: 'O caos de colisões individuais formando a curva de Gauss.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <path d="M12 2v4"/>
@@ -341,6 +359,7 @@ export const GAMES = [
     id: 'urna-polya',
     category: 'caos',
     title: 'Urna de Pólya',
+    iconColor: '#c084fc',
     description: 'Processo auto-reforçado onde o início congela o destino.',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <path d="M6 4h12v2H6z"/>
@@ -354,6 +373,7 @@ export const GAMES = [
     id: 'colecionador-cupons',
     category: 'caos',
     title: 'Colecionador de Cupons',
+    iconColor: '#f43f5e',
     description: 'Quantos pacotes você precisa comprar para completar a coleção?',
     iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <rect x="2"  y="4" width="6" height="8" rx="1"/>
